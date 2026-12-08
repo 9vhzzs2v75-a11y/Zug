@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.1</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.2</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -126,29 +126,34 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
   <button class="newVerB" id="newVerB" hidden onclick="location.reload()"></button>
   <button class="ferB" id="ferB" hidden>⏩ Überfahrt abkürzen</button>
   <div class="tkP" id="tkP" hidden></div>
-  <div class="ov" id="menu"><div class="card">
-    <div class="firm" id="firm"></div>
-    <h2>Bus oder Zug? Wähle Linie und Fahrzeug</h2>
-    <p>Du startest im Betriebshof. Wähle eine Linie und einen Bus. Blinke rechts vor dem Halt und links beim Abfahren. Schalte selbst oder lass die Automatik schalten (Tipp auf den Gang). Behalte den Tank im Blick: An zwei Tankstellen kannst du nachtanken, dafür ganz rechts auf die Tankstelle fahren und anhalten.</p>
-    <div class="fields">
-      <label>Dein Name<input id="nameI" maxlength="16" autocomplete="off"></label>
-      <label hidden style="display:none!important">Raumcode<span class="inl"><input id="roomI" maxlength="24" placeholder="leer = alle" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="alt" id="newRoomB" type="button">Neu</button></span></label>
-      <label class="srv" id="srvL">Eigener Server, z. B. PlayFlow (optional)<input id="srvI" maxlength="120" placeholder="wss://…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></label>
-    </div>
+  <div class="ov" id="menu"><div class="card mcard">
+    <details class="msec fdet" id="firmD"><summary><span class="mi">🏢</span><span id="firmSum">Deine Firma</span><span class="chev">›</span></summary><div class="firm" id="firm"></div></details>
+    <section class="msec"><div class="msh"><span class="num">1</span>Was willst du fahren?</div>
+      <div class="mode" id="modeSel" role="group" aria-label="Bus oder Zug"><button data-m="0" aria-pressed="true">🚌 Bus</button><button data-m="1" aria-pressed="false">🚆 Zug</button></div></section>
+    <section class="msec"><div class="msh"><span class="num">2</span>Linie wählen</div>
+      <div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div class="mapb"><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie oder einen Ort. Gestrichelt = Konzession noch nicht gekauft.</p>
+      <div class="pick" id="routes"></div></section>
+    <section class="msec"><div class="msh"><span class="num">3</span>Fahrzeug wählen</div><div class="pick" id="pick"></div></section>
+    <details class="msec sdet"><summary><span class="mi">⚙️</span>Einstellungen<span class="chev">›</span></summary>
+      <div class="fields">
+        <label>Dein Name<input id="nameI" maxlength="16" autocomplete="off"></label>
+        <label hidden style="display:none!important">Raumcode<span class="inl"><input id="roomI" maxlength="24" placeholder="leer = alle" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="alt" id="newRoomB" type="button">Neu</button></span></label>
+        <label class="srv" id="srvL">Eigener Server (optional)<input id="srvI" maxlength="120" placeholder="wss://…" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"></label>
+      </div>
+      <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
+      <div class="srow"><label class="chk">Wetter <select id="wxI"><option value="auto" selected>Wechselnd</option><option value="snow">Schnee</option><option value="rain">Regen</option><option value="fog">Nebel</option><option value="clear">Klar</option></select></label>
+      <label class="chk">Tageszeit <select id="todI"><option value="now">wie jetzt</option><option value="7">Morgen</option><option value="13">Mittag</option><option value="17.2">Abend</option><option value="22">Nacht</option></select></label></div>
+      <label class="chk"><input type="checkbox" id="assistI" checked> Lenkhilfe (hält den Bus in Kurven in der Spur)</label></details>
+    <details class="msec sdet"><summary><span class="mi">❓</span>So wird gespielt<span class="chev">›</span></summary>
+      <ul class="howto"><li>Halte an jeder Haltestelle am Bordstein und öffne die Türen.</li><li>Blinke rechts vor dem Halt und links beim Abfahren.</li><li>Rote Ampeln, Tempolimits und Radfahrer beachten.</li><li>Tank im Blick behalten: ganz rechts an der Tankstelle anhalten.</li><li>Im Zug: Signale beachten, am H-Schild halten, Dreieck = Signalhorn.</li><li>1 Sekunde im Spiel = 1 Minute auf der Uhr.</li></ul></details>
     <p class="net" id="net">Suche Mitspieler …</p>
-    <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
-    <div class="mode" id="modeSel" role="group" aria-label="Bus oder Zug"><button data-m="0" aria-pressed="true">🚌 Bus fahren</button><button data-m="1" aria-pressed="false">🚆 Zug fahren</button></div>
-    <h3 class="mh">Linienkarte Landkreis Ravensburg &amp; Bodensee</h3><div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div class="mapb"><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie, um sie zu wählen, oder auf einen Ort für Infos. Ziehen verschiebt, +/− oder Mausrad zoomt. Gestrichelt heißt: Konzession noch nicht gekauft.</p>
-    <div class="pick" id="routes"></div>
-    <label class="chk"><input type="checkbox" id="assistI" checked> Lenkhilfe (hält den Bus in Kurven in der Spur)</label>
-    <label class="chk">Wetter <select id="wxI"><option value="auto" selected>Wechselnd</option><option value="snow">Schnee</option><option value="rain">Regen</option><option value="fog">Nebel</option><option value="clear">Klar</option></select></label>
-    <label class="chk">Tageszeit <select id="todI"><option value="now">wie jetzt</option><option value="7">Morgen</option><option value="13">Mittag</option><option value="17.2">Abend</option><option value="22">Nacht</option></select> <small style="opacity:.7">1 Sek. = 1 Min.</small></label>
-    <div class="pick" id="pick"></div>
-    <div class="btns"><button class="go" id="startB">Schicht beginnen</button></div>
+    <div class="btns mgo"><button class="go" id="startB">Schicht beginnen</button></div>
   </div></div>
+  <div class="intro" id="intro"><div class="inBox"><div class="inLogo"><span class="inBus">🚌</span><span class="inRail"></span></div><h1 class="inT">BUS-SIMULATOR<br><b>OBERSCHWABEN</b></h1><p class="inS">Bus · Zug · Fähre — von Ulm bis an den Bodensee</p><button class="go inGo" id="introGo">▶ Losfahren</button><p class="inV" id="inV"></p></div></div>
   <div class="ov" id="updOv" hidden><div class="card"><h2 id="updT">Neu in Version 1.0</h2><ul id="updL" class="updL"></ul><div class="btns"><button class="go" id="updOk">Alles klar!</button></div></div></div>
   <div class="ov" id="pauseOv" hidden><div class="card">
     <h2>Pause</h2><p>Der Bus wartet mit Warnblinker.</p>
+    <div class="btns pbt"><button class="alt" id="pSnd" type="button">🔊 Ton an/aus</button><button class="alt" id="pFs" type="button">⛶ Vollbild</button></div>
     <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
     <div class="btns"><button class="go" id="resumeB">Weiterfahren</button><button class="alt" id="quitB">Zurück zur Busauswahl</button></div>
   </div></div>
@@ -242,6 +247,26 @@ textarea.sv{width:100%;margin-top:6px;background:#0d1d19;color:#fff;border:2px s
 button.ver{border:0;cursor:pointer}.updL{margin:6px 0 12px;padding-left:20px;line-height:1.45}.updL li{margin:4px 0}
 .newVerB{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px);z-index:9;min-height:40px;padding:0 14px;border-radius:12px;background:var(--yel);color:#14231f;border:0;font:700 14px Barlow,sans-serif}.newVerB[hidden]{display:none}
 body:not(.playing) .newVerB{position:fixed}
+.mcard{padding:12px;display:flex;flex-direction:column;gap:10px}
+.msec{background:#12281f;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.msh{display:flex;align-items:center;gap:8px;font:700 20px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}.msh .num{width:24px;height:24px;border-radius:50%;background:var(--yel);color:#14231f;display:grid;place-items:center;font:800 14px Barlow,sans-serif}
+.msec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font:700 18px/1.2 "Barlow Condensed",sans-serif;min-height:30px}.msec>summary::-webkit-details-marker{display:none}.msec .chev{margin-left:auto;transition:transform .2s;font-size:22px;color:var(--mute)}.msec[open]>summary .chev{transform:rotate(90deg)}.msec[open]>summary{margin-bottom:8px}
+.fdet .firm{margin:0;border:0;padding:0;background:none}#firmSum{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}#firmSum em{font-style:normal;color:var(--yel)}
+.srow{display:flex;gap:10px;flex-wrap:wrap}.howto{margin:0;padding-left:20px;line-height:1.5;color:#d3e1da}
+.mgo{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:10px 12px 12px;background:linear-gradient(transparent,var(--panel) 30%);z-index:2}.mgo .go{flex:1 1 auto;min-height:54px;font-size:19px}
+#menu .mode{margin:0}#menu .mode button{flex:1 1 0;min-height:50px;font-size:17px}#menu .pick{margin:0}
+.intro{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,rgba(8,20,17,.25),rgba(8,20,17,.82));transition:opacity .6s}.intro.out{opacity:0;pointer-events:none}.intro[hidden]{display:none}
+.inBox{text-align:center;padding:20px;animation:inUp 1s ease-out both}
+.inT{font:800 clamp(34px,8vw,74px)/.95 "Barlow Condensed",sans-serif;letter-spacing:.02em;margin:6px 0 8px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6)}.inT b{color:var(--yel);font-weight:800}
+.inS{color:#dfe9e4;font-size:clamp(15px,2.4vw,19px);margin:0 0 18px;text-shadow:0 2px 10px rgba(0,0,0,.6)}.inGo{min-width:200px;min-height:56px;font-size:20px;animation:inPulse 2s 1.2s infinite}.inV{margin:12px 0 0;color:var(--mute);font-size:13px}
+.inLogo{position:relative;height:56px;width:min(360px,80vw);margin:0 auto}.inRail{position:absolute;left:0;right:0;bottom:6px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--yel),transparent)}.inBus{position:absolute;bottom:8px;font-size:42px;animation:inDrive 2.6s ease-in-out infinite alternate}
+@keyframes inUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes inDrive{from{left:0}to{left:calc(100% - 46px)}}@keyframes inPulse{0%,100%{box-shadow:0 0 0 0 rgba(246,199,0,.5)}50%{box-shadow:0 0 0 12px rgba(246,199,0,0)}}
+body.intro-on header,body.intro-on .note,body.intro-on #menu{visibility:hidden}
+#pauseOv,#endOv,#updOv{z-index:12}
+body.intro-on .hudL,body.intro-on .tr,body.intro-on #mm,body.intro-on .players,body.intro-on .pedals,body.intro-on #clu,body.intro-on .toast,body.intro-on #ov2{visibility:hidden}
+body:has(#pauseOv:not([hidden])) .pedals,body:has(#pauseOv:not([hidden])) #clu,body:has(#pauseOv:not([hidden])) .blk,body:has(#endOv:not([hidden])) .pedals,body:has(#endOv:not([hidden])) #clu{visibility:hidden}
+@media (max-height:500px){.inLogo{height:40px}.inBus{font-size:30px}.inT{font-size:clamp(28px,6vw,52px);margin:2px 0 6px}.inS{margin:0 0 10px}.inGo{min-height:48px}.inV{margin-top:6px}}
+body.playing #sndB,body.playing #fsB{display:none!important}.pbt{margin:0 0 10px}
 .hint,.note{margin:0;color:var(--mute);font-size:14px;text-align:center}.note{font-size:13px}
 </style>
 <div class="pedals">
@@ -932,7 +957,7 @@ function render(){if(!gl)return;const md=camMode,b=bus,dtc=Math.min(.05,fdt||.01
   else{const back=8.5+b.len*.4;if(b.train){eye=add(Mx(F,-30,0,0),[0,8.5,0]);look=add(Mx(F,22,0,0),[0,1.2,0])}else{eye=add(add(Mx(F,-b.len,0,0),F.f,-back+b.len*.15),[0,3.9+b.h*.45,0]);look=add(Mx(F,6,0,0),[0,1.4,0])}
     if(!eyeS){eyeS=eye;lookS=look}const k=Math.min(1,dtc*5);eyeS=eyeS.map((v,i)=>v+(eye[i]-v)*k);lookS=lookS.map((v,i)=>v+(look[i]-v)*Math.min(1,dtc*8));eye=eyeS;look=lookS}
   {const q=fr(s),lat=(eye[0]-q.x)*q.rx+(eye[2]-q.z)*q.rz,lon=(eye[0]-q.x)*q.dx+(eye[2]-q.z)*q.dz,gy=hillAt(s+lon)+tOff(s+lon,lat)+1.2;if(eye[1]<gy)eye[1]=gy}
-  camE=eye;const P=m4.persp(fov,W/H,md===1?.8:1.6,6000),V=m4.look(eye,look,[0,1,0]),VPmain=m4.mul(P,V);
+  if(INTRO&&st==='menu'){const cc=introCam();eye=cc[0];look=cc[1]}camE=eye;const P=m4.persp(fov,W/H,md===1?.8:1.6,6000),V=m4.look(eye,look,[0,1,0]),VPmain=m4.mul(P,V);
   if(md===1&&!b.train&&mirFB()&&(frameN++&1)){const me=Mx(F,.4,2.6,0),ml=add(add(me,F.f,-12),[0,-1.1,0]),Pm=m4.persp(.78,2,.5,2500);Pm[0]*=-1;Pm[4]*=-1;Pm[8]*=-1;Pm[12]*=-1;
     gl.bindFramebuffer(gl.FRAMEBUFFER,MIR.fb);gl.viewport(0,0,512,256);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);VRES=[512,256];drawWorld(me,m4.mul(Pm,m4.look(me,ml,[0,1,0])),1,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   curF=F;SHON=GQ>=2&&DL.n<.7&&shadowPass(eye,look,md);VRES=[cv.width,cv.height];drawWorld(eye,VPmain,md,false);
@@ -1170,6 +1195,7 @@ function hud(){{const g=(hillAt(s+12)-hillAt(s-12))/24*100;E.alt.textContent=Mat
 let cruise=0;
 function setCruise(){if(st!=='play'||paused)return;if(cruise){cruise=0;toast('Tempomat aus');return}const kmh=Math.abs(v)*3.6;if(kmh<15||gear<0){toast('Tempomat geht ab 15 km/h vorwärts.');return}if(doors||dOpen>0){toast('Erst die Türen schließen!');return}cruise=Math.round(kmh)/3.6;toast(`Tempomat an: ${Math.round(kmh)} km/h. Bremse schaltet ihn aus.`,'good')}
 $('ccB').onclick=setCruise;
+$('pSnd').onclick=()=>{$('sndB').click();toast(snd?'Ton an':'Ton aus')};$('pFs').onclick=()=>$('fsB').click();
 $('ferB').onclick=()=>{if(FER&&FER.mode==='sail'){FER.fast=true;$('ferB').hidden=true}};
 setTimeout(()=>{const P=$('chatP');for(const m of QMSG){const b=document.createElement('button');b.textContent=m;b.onclick=()=>chatSend('msg',m);P.appendChild(b)}for(const[k,l]of[['hk','📯 Hupen'],['lf','💡 Lichthupe']]){const b=document.createElement('button');b.className='hl';b.textContent=l;b.onclick=()=>chatSend(k);P.appendChild(b)}$('chatB').onclick=()=>{P.hidden=!P.hidden}},0);
 function notbremse(){if(st!=='play'||paused||!bus.train)return;if(Math.abs(v)<.3){toast('Der Zug steht schon.');return}zwang=true;cruise=0;sfx('door');toast('NOTBREMSE! Der Zug macht eine Schnellbremsung.','bad')}
@@ -1392,15 +1418,25 @@ function setLiv(){const l=firm&&firm.ipo&&firm.liv&&RT&&firm.liv[RT.id];let ch=f
 function applyLivery(force){const ch=setLiv();if(gl&&(ch||force)){for(const m of BUSM){if(m.all){for(const q of m.all)gl.deleteBuffer(q.b);continue}if(m.f)gl.deleteBuffer(m.f.b);if(m.r)gl.deleteBuffer(m.r.b)}buildModels();build3D()}drawPicks()}
 /* Personal */
 
+/* Intro */
+let INTRO=true,inS0=0;document.body.classList.add('intro-on');
+function introCam(){const ss=Math.min(SMAX-200,Math.max(S0+60,inS0+t0In())),eye=Wp(ss-34,-9,16),lk=Wp(ss+40,3,2);return[eye,lk]}
+const t0In=()=>((performance.now()/1000)%240)*9;
+function introEnd(){if(!INTRO)return;INTRO=false;const el=$('intro');el.classList.add('out');document.body.classList.remove('intro-on');setTimeout(()=>{el.hidden=true;showUpd()},650);try{audioInit()}catch(e){}}
+$('introGo').onclick=introEnd;{const fd=$('firmD');try{if(localStorage.getItem('bus-firmD')==='1')fd.open=true}catch(e){}fd.addEventListener('toggle',()=>{try{localStorage.setItem('bus-firmD',fd.open?'1':'0')}catch(e){}})}$('intro').addEventListener('click',e=>{if(e.target.id==='intro')introEnd()});
+setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien`},0);
+
+
 /* Versionen und Update-Mitteilungen */
-const VER=110,VERS='1.1',VNAME={100:'1.0',110:'1.1'},CHANGES={
+const VER=120,VERS='1.2',VNAME={100:'1.0',110:'1.1',120:'1.2'},CHANGES={
+120:['Patch 1.2: Neues Intro beim Start mit Kamerafahrt durch Oberschwaben.','Aufgeräumtes Startmenü in drei Schritten: Fahrzeugart, Linie, Fahrzeug.','Deine Firma, Einstellungen und die Spielanleitung sind jetzt aufklappbar.','Der Start-Knopf bleibt immer unten sichtbar.','Weniger Knöpfe beim Fahren: Ton und Vollbild sind jetzt im Pause-Menü.'],
 110:['Patch 1.1: Lokführer verdienen weniger. Eine Zugschicht deiner Angestellten bringt jetzt rund 40 % weniger, beim IRE etwa 800 € statt 1.300 €.'],
 100:['Erste offizielle Version! Ab jetzt zählen wir neu: 1.0, 1.1, 1.2 …','7 Buslinien, 3 Zuglinien und die Autofähre nach Romanshorn','Firma mit Börse, Personal, Zug-Depot, Lackierung und Tagesaufgaben','Mehrspieler mit Chat, Hupen, Allianzen und gemeinsamer Börse','Wechselndes Wetter, Ereignisse, Fahrkartenverkauf und Leitstellen-Funk','Lockerere Strafen und Update-Mitteilungen bei jeder neuen Version']};
 function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('bus-ver2')||0}catch(e){return 0}})();if(!force&&seen>=v)return;const L=$('updL');L.textContent='';const vs=force?[v]:Object.keys(CHANGES).map(Number).filter(k=>k>seen&&k<=v).sort((a,b)=>b-a).slice(0,2);
   $('updT').textContent=vs.length>1?`Neu in Version ${VNAME[vs[0]]} und ${VNAME[vs[1]]}`:`Neu in Version ${VNAME[vs[0]||v]||VERS}`;for(const k of vs)for(const c of CHANGES[k]||[]){const li=document.createElement('li');li.textContent=c;L.appendChild(li)}
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
-setTimeout(()=>showUpd(),900);
+setTimeout(()=>{if(!INTRO)showUpd()},900);
 let updSeen=VER;async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nv=m?+m[1]:0;if(nv>VER&&nv>updSeen){updSeen=nv;const b=$('newVerB');b.textContent=`🆕 Version ${m2?m2[1]:nv} ist da – tippen zum Aktualisieren`;b.hidden=false}}catch(e){}}
 setInterval(updCheck,90000);setTimeout(updCheck,15000);
 
@@ -1630,7 +1666,7 @@ function renderLiv(el){if(!firm.ipo){const p=document.createElement('p');p.class
     if(l){const rs=document.createElement('button');rs.className='lnk';rs.textContent='Standard';rs.onclick=()=>{delete firm.liv[r.id];saveFirm();if(r.id===RT.id)applyLivery();renderFirm()};hd.appendChild(rs)}row.appendChild(hd);
     for(const[lab,key]of[['Farbe','b'],['Streifen','s']]){const sw=document.createElement('div');sw.className='sw lsw';const lb=document.createElement('small');lb.textContent=lab;sw.appendChild(lb);LIVC.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label',lab+' '+c);b.setAttribute('aria-pressed',(key==='b'?bo:sp)===c);b.onclick=()=>{const cur=firm.liv[r.id]||{b:bo,s:sp};cur[key]=c;firm.liv[r.id]=cur;saveFirm();if(r.id===RT.id)applyLivery();renderFirm()};sw.appendChild(b)});row.appendChild(sw)}
     el.appendChild(row)})}
-function renderFirm(){const el=$('firm');el.textContent='';
+function renderFirm(){const el=$('firm');el.textContent='';{const fs=$('firmSum');if(fs){fs.textContent='';const b=document.createElement('span');b.textContent=firm?firm.name:'Firma gründen';const m=document.createElement('em');m.textContent=firm?eur(firm.money):'';fs.append(b,m)}const fd=$('firmD');if(fd&&!firm)fd.open=true}
   if(!firm){el.innerHTML='<h3>Gründe dein Busunternehmen</h3><p class="fst">Du startest mit 5.000 € und einem Solobus. Mit jeder Fahrt verdienst du Geld und kannst neue Busse und die Konzession für die B30-Linie kaufen. Alles wird auf diesem Gerät gespeichert.</p><div class="fields"><label>Name des Unternehmens<input id="fN" maxlength="24" placeholder="z. B. Schussental Reisen" autocomplete="off"></label></div><div class="sw" id="fC"></div><div class="fbtn"><button class="go" id="fGo">Unternehmen gründen</button></div>';
     const sw=$('fC');PAL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','Firmenfarbe '+(i+1));b.setAttribute('aria-pressed',i===fCol);b.onclick=()=>{fCol=i;[...sw.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i))};sw.appendChild(b)});
     $('fGo').onclick=()=>{firm={name:cleanN($('fN').value)||'Schussental Reisen',col:fCol,money:5000,owned:{Solobus:{km:0,cond:100}},lic:{},id:Math.random().toString(36).slice(2,10),pp:{},pf:{},ipo:null,liv:{},staff:[],slog:[],stT:Date.now(),trips:0,pax:0,stars:0,profit:0};saveFirm();sel=0;bus=BUSES[0];applyLivery();renderFirm();drawRoutes();updStart();toast('Unternehmen gegründet! Viel Erfolg.','good');sendPresence(true)};renderSave(el);updStart();return}
