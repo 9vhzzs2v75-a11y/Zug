@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.4</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.4.1</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -144,7 +144,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
       <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
       <div class="srow"><label class="chk">Wetter <select id="wxI"><option value="auto" selected>Wechselnd</option><option value="snow">Schnee</option><option value="rain">Regen</option><option value="fog">Nebel</option><option value="clear">Klar</option></select></label>
       <label class="chk">Tageszeit <select id="todI"><option value="now">wie jetzt</option><option value="7">Morgen</option><option value="13">Mittag</option><option value="17.2">Abend</option><option value="22">Nacht</option></select></label></div>
-      <label class="chk"><input type="checkbox" id="assistI" checked> Lenkhilfe (hält den Bus in Kurven in der Spur)</label></details>
+      <label class="chk"><input type="checkbox" id="assistI"> Lenkhilfe (lenkt in Kurven automatisch mit)</label></details>
     <details class="msec sdet"><summary><span class="mi">❓</span>So wird gespielt<span class="chev">›</span></summary>
       <ul class="howto"><li>Halte an jeder Haltestelle am Bordstein und öffne die Türen.</li><li>Blinke rechts vor dem Halt und links beim Abfahren.</li><li>Rote Ampeln, Tempolimits und Radfahrer beachten.</li><li>Tank im Blick behalten: ganz rechts an der Tankstelle anhalten.</li><li>Im Zug: Signale beachten, am H-Schild halten, Dreieck = Signalhorn.</li><li>1 Sekunde im Spiel = 1 Minute auf der Uhr.</li></ul></details>
     <p class="net" id="net">Suche Mitspieler …</p>
@@ -469,7 +469,7 @@ function buildWorld(k){ri=k;RT=ROUTES[k];seed=11;STOPS=RT.STOPS.map(q=>({...q}))
 
 /* Zustand */
 let W=1,H=1,dpr=1,camMode=0,bus=BUSES[0],sel=0,st='menu',paused=false;
-let sbus=null,sbT=20,clkD=0,zwang=false,otr=null,otrT=25,curF=null,wipT=0,haz=false,lookY=0,lookP=0,lookT=null,lookPT=0,accS=0,frameN=0,tkPh=0,MIR=null,CLT=null,CLC=null,INT=null,SWH=null,fuelUsed=0,condF=1,dlt=0,psi=0,assist=true,snd=true,fcars=[],fT=3,hwT=0,rung=false,gear=1,auto=true,rpm=750,fuel=30,blink=0,blinkT=-99,needDep=false,shiftT=0,emptyT=0,lookAll=0,thr=0,brk=0,roll=0,rollV=0,pitch=0,pitchV=0,aL=0,fdt=.016,x=1.8,xv=0,yaw=0,camXs=1.8,steerL=false,steerR=false,touchSteer=0,s=0,v=0,t=0,doors=true,dOpen=1,gas=false,brake=false,pax=0,score=0,stopIdx=0,queue=null,qT=0,penAcc=0,endAt=0,cars=[],carT=2,errs,delays,moved;
+let sbus=null,sbT=20,clkD=0,zwang=false,otr=null,otrT=25,curF=null,wipT=0,haz=false,lookY=0,lookP=0,lookT=null,lookPT=0,accS=0,frameN=0,tkPh=0,MIR=null,CLT=null,CLC=null,INT=null,SWH=null,fuelUsed=0,condF=1,dlt=0,psi=0,assist=(()=>{try{return localStorage.getItem('bus-assist')==='1'}catch(e){return false}})(),snd=true,fcars=[],fT=3,hwT=0,rung=false,gear=1,auto=true,rpm=750,fuel=30,blink=0,blinkT=-99,needDep=false,shiftT=0,emptyT=0,lookAll=0,thr=0,brk=0,roll=0,rollV=0,pitch=0,pitchV=0,aL=0,fdt=.016,x=1.8,xv=0,yaw=0,camXs=1.8,steerL=false,steerR=false,touchSteer=0,s=0,v=0,t=0,doors=true,dOpen=1,gas=false,brake=false,pax=0,score=0,stopIdx=0,queue=null,qT=0,penAcc=0,endAt=0,cars=[],carT=2,errs,delays,moved;
 const phase=L=>{if(RT.rail)return L.rs==='r'?'red':'green';const p=(t+L.o)%16;return p<7?'green':p<9?'yellow':p<15?'red':'ry'};
 const isRed=L=>{const p=phase(L);return p==='red'||p==='ry'};
 let best={};try{best=JSON.parse(localStorage.getItem('bus-rv-fn')||'{}')||{}}catch(e){}
@@ -1470,7 +1470,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=140,VERS='1.4',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4'},CHANGES={
+const VER=141,VERS='1.4.1',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1'},CHANGES={
+141:['Keine automatische Lenkung mehr: Du lenkst den Bus jetzt komplett selbst. Wer will, kann die Lenkhilfe in den Einstellungen wieder einschalten.'],
 140:['Nachtfahrten: beleuchtete Haltestellen, Autos mit Scheinwerfern und Rücklichtern, dazu bis zu 30 % Nachtzuschlag auf die Linienvergütung.','Fahrgast-Wünsche: Rollstuhlfahrer brauchen die Rampe, Leute mit Kinderwagen wollen, dass du den Bus absenkst. Der blaue Knopf erscheint an der Haltestelle.','Nachzügler: Manchmal rennt noch jemand zum Bus. Wartest du mit offenen Türen, gibt es Bonuspunkte.','Neue Werkstatt im Firmenmenü: Klimaanlage (+12 % Fahrgeld), stärkerer Motor und Spurhalte-Assistent für jedes Fahrzeug.'],
 132:['Börse, Allianzen und Rangliste lassen sich jetzt wirklich scrollen. Die Liste springt nicht mehr nach oben, wenn sich Kurse ändern.'],
 131:['Bahnschranken gehen jetzt richtig herum auf und zu.','Die Werkstatt ist viel billiger: Reparieren kostet weniger als die Hälfte.','Der Vollbild-Knopf ist jetzt auch auf dem iPhone sichtbar.','Kommt ein Update, erscheint im Spiel oben ein gelber Knopf zum Laden, auch im Pause-Menü.','Schneller: Was hinter dir liegt oder im Nebel verschwindet, wird nicht mehr gezeichnet.','Rückspiegel, Schneefall und Kantenglättung brauchen weniger Leistung.'],
@@ -1485,7 +1486,7 @@ function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);
-const BUILD=202612081530;let updSeen=BUILD,updV='';
+const BUILD=202612081600;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.textContent=`🆕 Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').textContent=`🆕 Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good')}}catch(e){}}
@@ -1784,7 +1785,7 @@ document.querySelectorAll('.gq button').forEach(b=>{b.setAttribute('aria-pressed
 $('fsB').onclick=()=>{const d=document,el=d.documentElement;if(!fsOK||window.self!==window.top){fsHelp();return}try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>toast('Vollbild geht hier leider nicht.'))}}catch(e){toast('Vollbild geht hier leider nicht.')}};
 const rtEl=$('routes'),lastSel=[0,ROUTES.findIndex(r=>r.id==='rb91')];$('modeSel').addEventListener('click',e=>{const bt2=e.target.closest('button');if(!bt2)return;const m=+bt2.dataset.m;if(!!RT.rail!==!!m)selRoute(lastSel[m])});
 function drawRoutes(){rtEl.innerHTML='';for(const b of $('modeSel').children)b.setAttribute('aria-pressed',+b.dataset.m===(RT.rail?1:0));ROUTES.forEach((r,i)=>{if(!!r.rail!==!!RT.rail)return;const b=document.createElement('button'),t=document.createElement('b'),sm=document.createElement('small');b.setAttribute('aria-pressed',i===ri);t.textContent=r.n;sm.textContent=r.info+(r.lic&&firm&&!firm.lic[r.id]?` · Konzession ${eur(r.lic)}`:'');b.append(t,sm);b.onclick=()=>selRoute(i);rtEl.appendChild(b)});drawLineMap()}
-$('assistI').onchange=e=>{assist=e.target.checked};
+$('assistI').checked=assist;$('assistI').onchange=e=>{assist=e.target.checked;try{localStorage.setItem('bus-assist',assist?'1':'0')}catch(e){}};
 $('sndB').onclick=()=>{snd=!snd;$('sndW').style.opacity=snd?1:.15;if(snd)audioInit()};
 function startGame(){autoFull();fuelUsed=0;WXM=$('wxI').value;setWX(WXM==='auto'?pickWX():WXM,true);setTimeout(()=>say(RT.n.split(' · ')[0]+' nach '+STOPS[STOPS.length-1].n+'. Nächster Halt: '+STOPS[0].n),600);{const v=$('todI').value,d=new Date();TOD0=v==='now'?d.getHours()+d.getMinutes()/60:+v}setTimeout(()=>{const occ=c=>{const q=fr(c),wx=q.x+q.rx*1.8,wz=q.z+q.rz*1.8;for(const g of ghosts.values())if(g.cwx!=null&&g.st!=='menu'&&Math.hypot(g.cwx-wx,g.cwz-wz)<16)return true;return false};for(const c of[-100,-121,-142])if(!occ(c)){if(Math.abs(s-c)>1&&t<1&&!window.__S)s=c;break}},0);{const ow=firm&&firm.owned[BUSES[sel].n];condF=ow&&ow.cond<60?.85:1;if(condF<1)setTimeout(()=>toast('Dein Bus ist in schlechtem Zustand und zieht schwächer. Ab in die Werkstatt!','bad'),2600)}audioInit();$('sndB').hidden=false;document.body.classList.add('playing');$('fsB').hidden=isStandalone();bus=BUSES[sel];reset();st='play';paused=false;['menu','endOv','pauseOv'].forEach(i=>$(i).hidden=true);$('pauseB').hidden=false;$('camB').hidden=false;$('hzB').hidden=false;$('ccB').hidden=false;$('chatB').hidden=false;$('nbB').hidden=!bus.train;$('blL').hidden=$('blR').hidden=!!bus.train;$('left').style.visibility=$('right').style.visibility=bus.train?'hidden':'';document.body.classList.toggle('railm',!!bus.train);$('hzB').setAttribute('aria-label',bus.train?'Signalhorn':'Warnblinker');if(bus.train)setTimeout(()=>toast('Zug: Signale beachten, am H-Schild halten. Dreieck = Signalhorn.'),2800);sendPresence(true);toast(bus.train?'Betriebswerk: Ausfahrt frei! Fahr raus zum ersten Halt '+STOPS[0].n+'.':'Betriebshof: Fahr los zur ersten Haltestelle '+STOPS[0].n+'.')}
 function toMenu(){renderFirm();drawPicks();$('sndB').hidden=true;document.body.classList.remove('playing');$('fsB').hidden=true;st='menu';paused=false;['pauseOv','endOv'].forEach(i=>$(i).hidden=true);$('pauseB').hidden=true;$('camB').hidden=true;$('hzB').hidden=$('ccB').hidden=$('nbB').hidden=$('chatB').hidden=$('chatP').hidden=true;$('blL').hidden=$('blR').hidden=true;$('menu').hidden=false;drawPicks();reset();sendPresence(true)}
