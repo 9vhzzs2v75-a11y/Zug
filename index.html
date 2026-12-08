@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 32</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.0</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -146,7 +146,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
     <div class="pick" id="pick"></div>
     <div class="btns"><button class="go" id="startB">Schicht beginnen</button></div>
   </div></div>
-  <div class="ov" id="updOv" hidden><div class="card"><h2 id="updT">Neu in Version 32</h2><ul id="updL" class="updL"></ul><div class="btns"><button class="go" id="updOk">Alles klar!</button></div></div></div>
+  <div class="ov" id="updOv" hidden><div class="card"><h2 id="updT">Neu in Version 1.0</h2><ul id="updL" class="updL"></ul><div class="btns"><button class="go" id="updOk">Alles klar!</button></div></div></div>
   <div class="ov" id="pauseOv" hidden><div class="card">
     <h2>Pause</h2><p>Der Bus wartet mit Warnblinker.</p>
     <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
@@ -1393,16 +1393,14 @@ function applyLivery(force){const ch=setLiv();if(gl&&(ch||force)){for(const m of
 /* Personal */
 
 /* Versionen und Update-Mitteilungen */
-const VER=32,CHANGES={
-32:['Die Update-Mitteilung erscheint jetzt bei jedem Update, auf jedem Gerät.','Tipp: Tippe oben auf das gelbe Versions-Schild, dann siehst du jederzeit, was neu ist.'],
-31:['Strafen sind lockerer: 40 % weniger Punktabzug bei Fehlern.','Zu schnell zählt erst ab 8 km/h über dem Limit.','Bußgelder und Reparaturen kosten weniger.','Spielstand-Code kann jetzt auch auf einem neuen Gerät geladen werden.','Versionsnummer im Startmenü und diese Update-Mitteilung.'],
-30:['Tagesaufgaben und Abzeichen','Wechselndes Wetter mit Nebel und Auto-Scheibenwischern','Baustellen, Reifenpanne, Glatteis, Kontrolleur, Fahrkarten verkaufen','Funk von der Leitstelle','Kurz-Chat, Hupen, Lichthupe und Allianzen','Linie 7F mit Autofähre nach Romanshorn']};
-function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('bus-ver')||0}catch(e){return 0}})();if(!force&&seen>=v)return;const L=$('updL');L.textContent='';const vs=force?[v]:Object.keys(CHANGES).map(Number).filter(k=>k>seen&&k<=v).sort((a,b)=>b-a).slice(0,2);
-  $('updT').textContent=vs.length>1?`Neu in Version ${vs[0]} und ${vs[1]}`:`Neu in Version ${vs[0]||v}`;for(const k of vs)for(const c of CHANGES[k]||[]){const li=document.createElement('li');li.textContent=c;L.appendChild(li)}
-  if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver',VER)}catch(e){}}}
+const VER=100,VERS='1.0',VNAME={100:'1.0'},CHANGES={
+100:['Erste offizielle Version! Ab jetzt zählen wir neu: 1.0, 1.1, 1.2 …','7 Buslinien, 3 Zuglinien und die Autofähre nach Romanshorn','Firma mit Börse, Personal, Zug-Depot, Lackierung und Tagesaufgaben','Mehrspieler mit Chat, Hupen, Allianzen und gemeinsamer Börse','Wechselndes Wetter, Ereignisse, Fahrkartenverkauf und Leitstellen-Funk','Lockerere Strafen und Update-Mitteilungen bei jeder neuen Version']};
+function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('bus-ver2')||0}catch(e){return 0}})();if(!force&&seen>=v)return;const L=$('updL');L.textContent='';const vs=force?[v]:Object.keys(CHANGES).map(Number).filter(k=>k>seen&&k<=v).sort((a,b)=>b-a).slice(0,2);
+  $('updT').textContent=vs.length>1?`Neu in Version ${VNAME[vs[0]]} und ${VNAME[vs[1]]}`:`Neu in Version ${VNAME[vs[0]||v]||VERS}`;for(const k of vs)for(const c of CHANGES[k]||[]){const li=document.createElement('li');li.textContent=c;L.appendChild(li)}
+  if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>showUpd(),900);
-let updSeen=VER;async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),m=tx.match(/const VER=(\d+)/);const nv=m?+m[1]:0;if(nv>VER&&nv>updSeen){updSeen=nv;const b=$('newVerB');b.textContent=`🆕 Version ${nv} ist da – tippen zum Aktualisieren`;b.hidden=false}}catch(e){}}
+let updSeen=VER;async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nv=m?+m[1]:0;if(nv>VER&&nv>updSeen){updSeen=nv;const b=$('newVerB');b.textContent=`🆕 Version ${m2?m2[1]:nv} ist da – tippen zum Aktualisieren`;b.hidden=false}}catch(e){}}
 setInterval(updCheck,90000);setTimeout(updCheck,15000);
 
 
