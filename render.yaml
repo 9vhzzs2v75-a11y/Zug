@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: bus-simulator
+    runtime: node
+    plan: free
+    buildCommand: echo ok
+    startCommand: node server.js --no-browser
+    healthCheckPath: /health

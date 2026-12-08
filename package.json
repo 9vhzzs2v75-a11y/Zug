@@ -1,0 +1,13 @@
+{
+  "name": "bus-simulator-oberschwaben",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bus-Simulator Oberschwaben mit Mehrspieler-Server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js --no-browser"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,64 @@
+BUS-SIMULATOR OBERSCHWABEN – EIGENER ONLINE-SERVER
+==================================================
+
+In diesem Ordner ist alles für einen Server im Internet:
+das Spiel (index.html) und der Mehrspieler-Server (server.js).
+Wenn der Server läuft, öffnet ihr alle einfach seine Adresse,
+z. B. https://dein-name.onrender.com – fertig. Kein Raumcode-Gefummel
+und keine Einstellungen im Spiel nötig.
+
+
+WEG 1: RENDER – KOSTENLOS (gut zum Ausprobieren)
+------------------------------------------------
+Haken: Wenn 15 Minuten niemand spielt, schläft der Server ein.
+Der Erste, der danach die Seite öffnet, wartet ca. 1 Minute.
+Solange jemand spielt, bleibt er wach.
+
+1. Konto bei github.com anlegen (kostenlos).
+2. Neues Repository erstellen (z. B. "bus-simulator"),
+   "Add file" -> "Upload files" und ALLE Dateien aus diesem Ordner hochladen.
+3. Konto bei render.com anlegen, mit GitHub anmelden.
+4. "New" -> "Web Service" -> dein Repository auswählen.
+5. Einstellungen:
+     Runtime / Language:  Node
+     Build Command:       (leer lassen oder: echo ok)
+     Start Command:       node server.js --no-browser
+     Instance Type:       Free
+6. "Deploy" drücken. Nach 1–2 Minuten bekommst du eine Adresse
+   wie https://bus-simulator-xxxx.onrender.com
+7. Diese Adresse an deine Kollegen schicken. Fertig!
+
+Immer wach bleiben: bei Render auf "Starter" wechseln (ca. 7 $ im Monat).
+
+
+WEG 2: FLY.IO – SEHR BILLIG, SERVER IN FRANKFURT
+------------------------------------------------
+Kostet nur, solange er läuft (kleinste Maschine ca. 2 $ im Monat,
+wenn sie die ganze Zeit läuft; mit Auto-Stop meist weniger).
+Kreditkarte nötig, und man braucht einen Computer.
+
+1. Konto bei fly.io anlegen.
+2. Programm "flyctl" installieren (Anleitung auf fly.io/docs).
+3. In diesem Ordner ein Terminal öffnen und eingeben:
+     fly launch --copy-config --no-deploy
+     fly deploy
+   (Wenn der App-Name schon vergeben ist, in fly.toml einen
+    anderen Namen eintragen.)
+4. Die Adresse lautet dann https://DEIN-APP-NAME.fly.dev
+
+
+WEG 3: EIGENER PC (KOSTENLOS, NUR FÜR LAN/ZUHAUSE)
+-------------------------------------------------
+Dafür gibt es das Paket "Bus-Simulator-PC" mit Start-Datei.
+
+
+GUT ZU WISSEN
+-------------
+- Jeder speichert seine Firma auf dem eigenen Gerät. Läuft das Spiel über
+  diesen Server, wird der Spielstand zusätzlich auf dem Server gesichert
+  (Schlüssel steht im Spiel unter Übersicht -> Spielstand).
+  Achtung: Beim kostenlosen Render-Tarif gehen Server-Spielstände bei einem
+  Neustart verloren. Sichere dir darum auch den Spielstand-Code.
+- Die Börse ist für alle gleich, auch ohne Server.
+- Aktien von Kollegen kaufen geht, wenn ihr gleichzeitig online seid.
+- Der Server braucht nur Node.js ab Version 18, keine weiteren Pakete.

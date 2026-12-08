@@ -1,0 +1,150 @@
+// Bus-Simulator Oberschwaben – PC-Server
+// Startet das Spiel und den Mehrspieler-Server auf deinem PC. Braucht nur Node.js (ab Version 18), keine weiteren Pakete.
+// Aufruf: node server.js   (Optionen: --port 8080  --no-browser)
+'use strict';
+const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path'), os = require('os'), { spawn } = require('child_process');
+const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
+let PORT = +(arg('--port') || process.env.PORT || 8080);
+const CLOUD = !!(process.env.RENDER || process.env.FLY_APP_NAME || process.env.RAILWAY_ENVIRONMENT || process.env.CLOUD);
+const OPEN = !process.argv.includes('--no-browser') && !CLOUD;
+const DIR = __dirname;
+const rooms = new Map();
+const SAVES = new Map(), SDIR = path.join(process.env.SAVE_DIR || __dirname, 'saves');
+const online = () => [...rooms.values()].reduce((a, r) => a + r.size, 0);
+
+function lanUrls() {
+  const out = [];
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list || [])
+    if (a.family === 'IPv4' && !a.internal) out.push(`http://${a.address}:${PORT}`);
+  return out;
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const srv = http.createServer((req, res) => {
+  let u = '/';
+  try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) {}
+  if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+  if (u === '/api/save' && req.method === 'POST') {
+    let body = ''; req.on('data', d => { body += d; if (body.length > 300000) req.destroy(); });
+    req.on('end', () => { try { const j = JSON.parse(body); if (!/^[a-z0-9]{10}$/.test(j.k) || typeof j.d !== 'string' || !j.d.startsWith('BUS1:') || j.d.length > 250000) throw 0;
+      SAVES.set(j.k, j.d); try { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(path.join(SDIR, j.k + '.txt'), j.d); } catch (e) {}
+      res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":1}'); } catch (e) { res.writeHead(400); res.end('{}'); } });
+    return;
+  }
+  if (u === '/api/load') {
+    const k = String(new URL(req.url, 'http://x').searchParams.get('k') || '');
+    let d = /^[a-z0-9]{10}$/.test(k) ? SAVES.get(k) : null;
+    if (!d && /^[a-z0-9]{10}$/.test(k)) try { d = fs.readFileSync(path.join(SDIR, k + '.txt'), 'utf8'); } catch (e) {}
+    if (!d) { res.writeHead(404, { 'content-type': 'application/json' }); return res.end('{}'); }
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); return res.end(JSON.stringify({ d }));
+  }
+  if (u === '/bus-server.json') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify({ bus: 1, urls: CLOUD ? [] : lanUrls(), online: online() }));
+  }
+  const file = path.normalize(path.join(DIR, u === '/' ? 'index.html' : u));
+  if (!file.startsWith(DIR) || !/\.(html|js|json|png|ico|txt)$/.test(file) || path.basename(file) === 'server.js') { res.writeHead(404); return res.end('Nicht gefunden'); }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('Nicht gefunden'); }
+    res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
+    res.end(data);
+  });
+});
+
+srv.on('upgrade', (req, sock) => {
+  const key = req.headers['sec-websocket-key'];
+  if (!key || String(req.headers.upgrade || '').toLowerCase() !== 'websocket') { sock.destroy(); return; }
+  const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
+  sock.setNoDelay(true);
+  const c = { sock, id: crypto.randomBytes(5).toString('hex'), room: null, buf: Buffer.alloc(0), last: Date.now(), n: 0, win: Date.now() };
+  sock.on('data', d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > 1 << 20) return sock.destroy(); parse(c); });
+  sock.on('close', () => leave(c));
+  sock.on('error', () => leave(c));
+});
+
+function frame(data, op = 1) {
+  const p = Buffer.isBuffer(data) ? data : Buffer.from(data);
+  const h = p.length < 126 ? Buffer.from([0x80 | op, p.length])
+    : p.length < 65536 ? Buffer.from([0x80 | op, 126, p.length >> 8, p.length & 255])
+    : (() => { const b = Buffer.alloc(10); b[0] = 0x80 | op; b[1] = 127; b.writeBigUInt64BE(BigInt(p.length), 2); return b; })();
+  return Buffer.concat([h, p]);
+}
+function send(c, obj) { if (!c.sock.destroyed) try { c.sock.write(frame(JSON.stringify(obj))); } catch (e) {} }
+
+function parse(c) {
+  for (;;) {
+    const b = c.buf; if (b.length < 2) return;
+    const op = b[0] & 15, masked = b[1] & 128; let len = b[1] & 127, off = 2;
+    if (len === 126) { if (b.length < 4) return; len = b.readUInt16BE(2); off = 4; }
+    else if (len === 127) { if (b.length < 10) return; len = Number(b.readBigUInt64BE(2)); off = 10; }
+    if (len > 65536) return c.sock.destroy();
+    const mk = masked ? 4 : 0; if (b.length < off + mk + len) return;
+    let p = Buffer.from(b.subarray(off + mk, off + mk + len));
+    if (masked) { const m = b.subarray(off, off + 4); for (let i = 0; i < p.length; i++) p[i] ^= m[i & 3]; }
+    c.buf = b.subarray(off + mk + len);
+    if (op === 8) { try { c.sock.end(frame(Buffer.alloc(0), 8)); } catch (e) {} leave(c); return; }
+    if (op === 9) { try { c.sock.write(frame(p, 10)); } catch (e) {} continue; }
+    if (op === 1) onMsg(c, p.toString('utf8'));
+  }
+}
+
+function onMsg(c, txt) {
+  const now = Date.now(); c.last = now;
+  if (now - c.win > 1000) { c.win = now; c.n = 0; } if (++c.n > 40) return;
+  if (txt.length > 4096) return;
+  let d; try { d = JSON.parse(txt); } catch (e) { return; }
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    leave(c, true);
+    c.room = String(d.room || 'alle').toLowerCase().replace(/[^a-z0-9/_-]/g, '-').slice(0, 80);
+    if (!rooms.has(c.room)) rooms.set(c.room, new Set());
+    const r = rooms.get(c.room); if (r.size >= 32) { send(c, { t: 'full' }); c.room = null; return; }
+    r.add(c); send(c, { t: 'hi', id: c.id }); status();
+  } else if (d.t === 'me' && c.room && d.p && typeof d.p === 'object') {
+    const msg = frame(JSON.stringify({ t: 'st', id: c.id, p: d.p }));
+    for (const o of rooms.get(c.room) || []) if (o !== c && !o.sock.destroyed) try { o.sock.write(msg); } catch (e) {}
+  }
+}
+
+function leave(c, keep) {
+  if (c.room) {
+    const r = rooms.get(c.room);
+    if (r) { r.delete(c); for (const o of r) send(o, { t: 'bye', id: c.id }); if (!r.size) rooms.delete(c.room); }
+    c.room = null; status();
+  }
+  if (!keep) try { c.sock.destroy(); } catch (e) {}
+}
+let lastN = -1;
+function status() { const n = online(); if (n !== lastN) { lastN = n; console.log(`  Verbindungen gerade: ${n}`); } }
+setInterval(() => { const now = Date.now(); for (const r of rooms.values()) for (const c of r) if (now - c.last > 20000) leave(c); }, 5000);
+
+function openBrowser(url) {
+  try {
+    if (process.platform === 'win32') {
+      const edge = ['ProgramFiles(x86)', 'ProgramFiles', 'LOCALAPPDATA'].map(v => process.env[v] && path.join(process.env[v], 'Microsoft', 'Edge', 'Application', 'msedge.exe')).find(p => p && fs.existsSync(p));
+      if (edge) spawn(edge, ['--app=' + url, '--start-maximized'], { detached: true, stdio: 'ignore' }).unref();
+      else spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+    } else spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+  } catch (e) {}
+}
+
+srv.on('error', e => {
+  if (e.code === 'EADDRINUSE' && PORT < 8100 && !CLOUD) { PORT++; srv.listen(PORT, '0.0.0.0'); }
+  else { console.error('Server konnte nicht starten: ' + e.message); process.exitCode = 1; }
+});
+srv.on('listening', () => {
+  const me = `http://localhost:${PORT}`;
+  console.log('');
+  console.log('  ==============================================');
+  console.log('   Bus-Simulator Oberschwaben läuft!');
+  console.log('  ==============================================');
+  console.log(`   Auf diesem PC:        ${me}`);
+  for (const u of lanUrls()) console.log(`   Freunde im selben WLAN: ${u}`);
+  console.log('');
+  console.log('   Dieses Fenster offen lassen, solange ihr spielt.');
+  console.log('   Beenden: Fenster schließen oder Strg+C drücken.');
+  console.log('');
+  if (OPEN) openBrowser(me);
+});
+srv.listen(PORT, '0.0.0.0');
