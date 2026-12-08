@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.2</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.2.1</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -345,7 +345,7 @@ const ROUTES=[
   STATIONS:[],LIGHTS:[{s:330,o:0}],B30:[],EXITS:[],XMAS:[200,3000],BLITZ:[],
   ELEV:[[-200,400],[800,398],[1000,395.3],[2700,395.3],[2900,397],[3900,401]],RAILS:[],JUNC:[{s:640,side:-1},{s:3000,side:1}],LAND:[],
   ROUTE:[[500,0],[150,20],[350,0],[100,-20],[110,0],[1600,0],[150,15],[500,0],[600,0]]},
-  {id:'rb91',n:'RB 91 · Bodensee-Oberschwaben Friedrichshafen–Ravensburg',rail:1,veh:7,lic:0,pay:1500,col:'#1d4ea0',hubOff:60,startHub:1,hubN:'Ravensburg',MAP:['Friedrichshafen','Flughafen','Meckenbeuren','Weißenau','Oberzell','Ravensburg'],info:'Kostenlos: blaue Regio-Shuttle-Triebwagen auf der zweigleisigen Südbahn von Friedrichshafen über Flughafen, Meckenbeuren, Weißenau und Oberzell nach Ravensburg. Signale, Bahnübergänge, Gegenzüge, bis 120 km/h.',fuel:100,
+  {id:'rb91',n:'RB 91 · Bodensee-Oberschwaben Friedrichshafen–Ravensburg',rail:1,veh:7,lic:0,pay:1500,col:'#1d4ea0',hubOff:60,startHub:1,hubN:'Ravensburg',MAP:['Friedrichshafen','Flughafen','Meckenbeuren','Weißenau','Oberzell','Ravensburg'],info:'Ohne Konzession: blaue Regio-Shuttle-Triebwagen (6.000 €) auf der zweigleisigen Südbahn von Friedrichshafen über Flughafen, Meckenbeuren, Weißenau und Oberzell nach Ravensburg. Signale, Bahnübergänge, Gegenzüge, bis 120 km/h.',fuel:100,
   STOPS:[{n:'Friedrichshafen Stadt',s:0},{n:'Friedrichshafen Flughafen',s:1300},{n:'Meckenbeuren',s:2700},{n:'Ravensburg-Weißenau',s:3620},{n:'Ravensburg-Oberzell',s:4220},{n:'Ravensburg',s:5200}],
   TOWNS:[{n:'Friedrichshafen',a:-1100,b:550,big:2},{n:'Flughafen',a:1150,b:1450},{n:'Meckenbeuren',a:2450,b:2950},{n:'Weißenau',a:3420,b:3800},{n:'Oberzell',a:4060,b:4360},{n:'Ravensburg',a:4600,b:5500,big:2}],
   STATIONS:[],LIGHTS:[{s:320,o:0},{s:1000,o:0},{s:2350,o:0},{s:4750,o:0}],B30:[],EXITS:[],XMAS:[300,4900],BLITZ:[],
@@ -1325,15 +1325,15 @@ function drawPlayers(){if(!ghosts.size){plEl.textContent='';return}const rows=[{
     em.textContent=r.rt&&r.rt!==RT.id?(ROUTES.find(q=>q.id===r.rt)||RT).n.split(' · ')[0]+(r.st==='end'?' · am ZOB':''):r.st==='play'?`→ ${(STOPS[r.ns]||{n:'Ziel'}).n.split(' ')[0]} · ${r.sc}`:r.st==='end'?`im Ziel · ${r.sc}`:'wählt Bus';li.append(i,sp,em);plEl.appendChild(li)}}
 
 /* Unternehmen */
-const FKEY='bus-rv-fn-firma',PRICE={Solobus:0,Gelenkbus:9000,Elektrobus:12000,Doppeldecker:15000,Elektrotriebzug:24000,Dieseltriebwagen:16000,'IRE-Doppelstockzug':38000,'Regio-Shuttle blau':0},LIC=6000;BUSES.forEach(b=>{b.stripe0=b.stripe;b.body0=b.body});
+const FKEY='bus-rv-fn-firma',PRICE={Solobus:0,Gelenkbus:9000,Elektrobus:12000,Doppeldecker:15000,Elektrotriebzug:24000,Dieseltriebwagen:16000,'IRE-Doppelstockzug':38000,'Regio-Shuttle blau':6000},LIC=6000;BUSES.forEach(b=>{b.stripe0=b.stripe;b.body0=b.body});
 const cleanN0=x=>String(x??'').replace(/[^\p{L}\p{N} .,&'+-]/gu,'').trim().slice(0,24);let firm=null;try{firm=JSON.parse(localStorage.getItem(FKEY)||'null')}catch(e){}
 if(!firm||typeof firm!=='object'||typeof firm.name!=='string'||typeof firm.owned!=='object')firm=null;
-if(firm){firm.name=cleanN0(firm.name)||'Mein Busunternehmen';firm.col=PAL[firm.col]?firm.col|0:0;firm.money=Number.isFinite(+firm.money)?+firm.money:0;for(const k of['trips','pax','stars','profit'])firm[k]=Number.isFinite(+firm[k])?+firm[k]:0;const ow={};for(const b of BUSES){const o=firm.owned&&firm.owned[b.n];if(o&&typeof o==='object')ow[b.n]={km:Number.isFinite(+o.km)?+o.km:0,cond:Number.isFinite(+o.cond)?Math.max(0,Math.min(100,+o.cond)):100}}if(!Object.keys(ow).length)ow.Solobus={km:0,cond:100};firm.owned=ow;{const l0=firm.lic===true?{b30:true}:(firm.lic&&typeof firm.lic==='object'?firm.lic:{}),l={};for(const r of ROUTES)if(l0[r.id])l[r.id]=true;firm.lic=l}{const p0=firm.pf&&typeof firm.pf==='object'?firm.pf:{},p={};for(const k in p0){const o=p0[k];if(o&&Number.isFinite(+o.n)&&+o.n>0)p[k]={n:Math.floor(+o.n),cost:Number.isFinite(+o.cost)?+o.cost:0}}firm.pf=p}firm.ipo=firm.ipo&&Number.isFinite(+firm.ipo.sh)?{sh:+firm.ipo.sh,h:Array.isArray(firm.ipo.h)?firm.ipo.h.filter(Number.isFinite).slice(-40):[]}:null;fixFirm2();if(!firm.owned['Regio-Shuttle blau'])firm.owned['Regio-Shuttle blau']={km:0,cond:100}}
+if(firm){firm.name=cleanN0(firm.name)||'Mein Busunternehmen';firm.col=PAL[firm.col]?firm.col|0:0;firm.money=Number.isFinite(+firm.money)?+firm.money:0;for(const k of['trips','pax','stars','profit'])firm[k]=Number.isFinite(+firm[k])?+firm[k]:0;const ow={};for(const b of BUSES){const o=firm.owned&&firm.owned[b.n];if(o&&typeof o==='object')ow[b.n]={km:Number.isFinite(+o.km)?+o.km:0,cond:Number.isFinite(+o.cond)?Math.max(0,Math.min(100,+o.cond)):100}}if(!Object.keys(ow).length)ow.Solobus={km:0,cond:100};firm.owned=ow;{const l0=firm.lic===true?{b30:true}:(firm.lic&&typeof firm.lic==='object'?firm.lic:{}),l={};for(const r of ROUTES)if(l0[r.id])l[r.id]=true;firm.lic=l}{const p0=firm.pf&&typeof firm.pf==='object'?firm.pf:{},p={};for(const k in p0){const o=p0[k];if(o&&Number.isFinite(+o.n)&&+o.n>0)p[k]={n:Math.floor(+o.n),cost:Number.isFinite(+o.cost)?+o.cost:0}}firm.pf=p}firm.ipo=firm.ipo&&Number.isFinite(+firm.ipo.sh)?{sh:+firm.ipo.sh,h:Array.isArray(firm.ipo.h)?firm.ipo.h.filter(Number.isFinite).slice(-40):[]}:null;fixFirm2()}
 const cleanN=x=>[...String(x??'')].filter(ch=>{const c=ch.codePointAt(0);return c>31&&!(c>=127&&c<=159)&&!(c>=0x200b&&c<=0x200f)&&!(c>=0x2028&&c<=0x202e)&&!(c>=0x2066&&c<=0x2069)}).join('').trim().slice(0,24);
 function fixFirm2(){firm.ally=typeof firm.ally==='string'&&/^[a-z0-9]{6,12}$/.test(firm.ally)?firm.ally:'';firm.allyN=cleanN0(firm.allyN||'');firm.txq=Array.isArray(firm.txq)?firm.txq.filter(t=>t&&typeof t.id==='string'&&Number.isFinite(+t.a)&&Date.now()-(+t.at||0)<86400000).slice(-10):[];if(typeof firm.id!=='string'||!/^[a-z0-9]{6,12}$/.test(firm.id))firm.id=Math.random().toString(36).slice(2,10);{const pp=firm.pp&&typeof firm.pp==='object'?firm.pp:{},o={};for(const k in pp){const q=pp[k];if(/^[a-z0-9]{6,12}$/.test(k)&&q&&Number.isFinite(+q.n)&&+q.n>0)o[k]={n:Math.floor(+q.n),cost:+q.cost||0,px:+q.px||0,nm:cleanN0(q.nm)||'Firma',cl:(+q.cl|0)%PAL.length}}firm.pp=o}const ok=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c),l=firm.liv&&typeof firm.liv==='object'?firm.liv:{},o={};for(const r of ROUTES){const v=l[r.id];if(v&&ok(v.b)&&ok(v.s))o[r.id]={b:v.b,s:v.s}}firm.liv=o;
   firm.staff=Array.isArray(firm.staff)?firm.staff.filter(d=>d&&typeof d==='object').slice(0,10).map(d=>({n:cleanN0(d.n)||'Fahrer',sk:Math.max(1,Math.min(5,d.sk|0||1)),rt:ROUTES.some(r=>r.id===d.rt)?d.rt:'',veh:BUSES.some(b=>b.n===d.veh)?d.veh:'',sh:Math.max(0,d.sh|0),earn:Number.isFinite(+d.earn)?+d.earn:0})):[];
   firm.slog=Array.isArray(firm.slog)?firm.slog.filter(x=>typeof x==='string').slice(0,8):[];firm.stT=Number.isFinite(+firm.stT)&&+firm.stT<=Date.now()?+firm.stT:Date.now()}
-function saveFirm(){if(typeof cloudSave==='function')setTimeout(cloudSave,0);if(firm&&firm.owned&&!firm.owned['Regio-Shuttle blau'])firm.owned['Regio-Shuttle blau']={km:0,cond:100};try{localStorage.setItem(FKEY,JSON.stringify(firm))}catch(e){}}
+function saveFirm(){if(typeof cloudSave==='function')setTimeout(cloudSave,0);try{localStorage.setItem(FKEY,JSON.stringify(firm))}catch(e){}}
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 let fCol=0,delArm=false,fTab='home';
 /* Börse */
@@ -1428,7 +1428,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=120,VERS='1.2',VNAME={100:'1.0',110:'1.1',120:'1.2'},CHANGES={
+const VER=121,VERS='1.2.1',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1'},CHANGES={
+121:['Der blaue Regio-Shuttle kostet jetzt 6.000 € im Zug-Depot. Wer ihn schon hat, behält ihn.'],
 120:['Patch 1.2: Neues Intro beim Start mit Kamerafahrt durch Oberschwaben.','Aufgeräumtes Startmenü in drei Schritten: Fahrzeugart, Linie, Fahrzeug.','Deine Firma, Einstellungen und die Spielanleitung sind jetzt aufklappbar.','Der Start-Knopf bleibt immer unten sichtbar.','Weniger Knöpfe beim Fahren: Ton und Vollbild sind jetzt im Pause-Menü.'],
 110:['Patch 1.1: Lokführer verdienen weniger. Eine Zugschicht deiner Angestellten bringt jetzt rund 40 % weniger, beim IRE etwa 800 € statt 1.300 €.'],
 100:['Erste offizielle Version! Ab jetzt zählen wir neu: 1.0, 1.1, 1.2 …','7 Buslinien, 3 Zuglinien und die Autofähre nach Romanshorn','Firma mit Börse, Personal, Zug-Depot, Lackierung und Tagesaufgaben','Mehrspieler mit Chat, Hupen, Allianzen und gemeinsamer Börse','Wechselndes Wetter, Ereignisse, Fahrkartenverkauf und Leitstellen-Funk','Lockerere Strafen und Update-Mitteilungen bei jeder neuen Version']};
