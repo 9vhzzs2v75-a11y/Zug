@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben</h1><p class="sub">6 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 31</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -123,6 +123,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
   <div class="toast" id="toast" role="status"></div>
   <div class="radioP" id="radioP" role="status" hidden></div>
   <div class="chatP" id="chatP" hidden></div>
+  <button class="newVerB" id="newVerB" hidden onclick="location.reload()"></button>
   <button class="ferB" id="ferB" hidden>⏩ Überfahrt abkürzen</button>
   <div class="tkP" id="tkP" hidden></div>
   <div class="ov" id="menu"><div class="card">
@@ -145,6 +146,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
     <div class="pick" id="pick"></div>
     <div class="btns"><button class="go" id="startB">Schicht beginnen</button></div>
   </div></div>
+  <div class="ov" id="updOv" hidden><div class="card"><h2 id="updT">Neu in Version 31</h2><ul id="updL" class="updL"></ul><div class="btns"><button class="go" id="updOk">Alles klar!</button></div></div></div>
   <div class="ov" id="pauseOv" hidden><div class="card">
     <h2>Pause</h2><p>Der Bus wartet mit Warnblinker.</p>
     <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
@@ -236,6 +238,10 @@ body:not(.playing) .box{height:clamp(420px,calc(100vh - 190px),900px);height:cla
 .chatP{position:absolute;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 56px);width:min(300px,70%);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;border-radius:14px;background:rgba(15,32,28,.95);border:1px solid var(--line);z-index:8}.chatP[hidden]{display:none}.chatP button{min-height:38px;border-radius:9px;background:#1d3a32;border:1px solid var(--line);color:#fff;font:600 13px Barlow,sans-serif}.chatP .hl{background:#3a3418;border-color:#7a6a20}
 textarea.sv{width:100%;margin-top:6px;background:#0d1d19;color:#fff;border:2px solid var(--line);border-radius:10px;padding:8px;font:13px monospace}
 .ferB{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 110px);z-index:7;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(14,127,166,.92);border:2px solid #9fe0f5;color:#fff;font:700 15px Barlow,sans-serif}.ferB[hidden]{display:none}
+.ver{display:inline-block;vertical-align:middle;font:700 13px/1 Barlow,sans-serif;color:#14231f;background:var(--yel);border-radius:8px;padding:4px 8px;margin-left:6px}
+button.ver{border:0;cursor:pointer}.updL{margin:6px 0 12px;padding-left:20px;line-height:1.45}.updL li{margin:4px 0}
+.newVerB{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(10px,env(safe-area-inset-bottom)) + 8px);z-index:9;min-height:40px;padding:0 14px;border-radius:12px;background:var(--yel);color:#14231f;border:0;font:700 14px Barlow,sans-serif}.newVerB[hidden]{display:none}
+body:not(.playing) .newVerB{position:fixed}
 .hint,.note{margin:0;color:var(--mute);font-size:14px;text-align:center}.note{font-size:13px}
 </style>
 <div class="pedals">
@@ -993,7 +999,7 @@ function sfx(k){if(!AC||!snd||!eng)return;const tm=AC.currentTime,out=AC.destina
 let toastTO=0;const lastNote={};
 function toast(m,k=''){toastEl.textContent=m;toastEl.className='toast show '+k;clearTimeout(toastTO);toastTO=setTimeout(()=>toastEl.className='toast',2400)}
 function note(key,m){const n=performance.now();if(!lastNote[key]||n-lastNote[key]>3000){lastNote[key]=n;toast(m,'bad')}}
-function pen(p,m){score-=p;toast(m,'bad')}
+function pen(p,m){const q=Math.max(1,Math.round(p*.6));score-=q;toast(String(m).replace('−'+p,'−'+q),'bad')}
 const clock=x=>{x=Math.max(0,Math.round(x));return (x/60|0)+':'+String(x%60).padStart(2,'0')};
 const fmt=d=>(d<0?'−':'+')+clock(Math.abs(d));
 function reset(){cruise=0;pickDepot();evReset();ferReset();s=bus.train&&bus.len>60?-22:-118-(Math.random()*3|0)*15;dlt=0;psi=0;rung=false;x=1.8;xv=0;yaw=0;camXs=1.8;thr=brk=roll=rollV=pitch=pitchV=aL=0;gear=1;rpm=750;fuel=RT.fuel;blink=0;blinkT=-99;haz=false;lookT=null;lookY=0;needDep=false;shiftT=0;emptyT=0;v=0;t=0;doors=false;dOpen=0;gas=brake=false;pax=0;score=0;stopIdx=0;queue=null;penAcc=0;endAt=0;carT=2;moved=0;delays=[];fuelUsed=0;errs={rad:0,rot:0,verpasst:0,schnell:0,kurve:0,stehen:0,gegen:0,rand:0,unfall:0,blink:0,panne:0,blitz:0};
@@ -1111,9 +1117,9 @@ function update(dt){t+=dt;if(ferTick(dt)){for(const w of walkers)w.t+=dt;return}
   for(const c of xcars){c.u+=c.dir*c.v*dt;const T=c.T;if(c.dir>0&&c.u>T.R+3){const f=fcars.find(q=>!q.on);if(f){f.on=true;f.same=true;f.land=true;f.T=c.C;f.ln=0;f.s=T.b+(c.u-T.R)-c.C.len;f.v=c.v;f.c=c.c;f.x=1.8;c.done=true}}
     if(c.dir>0?c.u>T.R+44:c.u<-46)c.done=true;const P=xPos(c);for(const q of[Wp(s,x,0),Wp(s-bus.len/2,x,0)])if(!c.hit&&Math.hypot(P[0]-q[0],P[2]-q[2])<2.6){c.hit=true;c.done=true;v=0;errs.unfall++;sfx('crash');pen(150,'Unfall auf der Kreuzung! −150')}}
   xcars=xcars.filter(c=>!c.done);
-  const kmh=sp*3.6;if(kmh>Math.max(limitAt(s),limitAt(s-40))+5){errs.schnell+=dt;penAcc+=dt*4;note('fast',`Zu schnell! Hier gilt ${limitAt(s)} km/h`)}
+  const kmh=sp*3.6;if(kmh>Math.max(limitAt(s),limitAt(s-40))+8){errs.schnell+=dt;penAcc+=dt*4;note('fast',`Zu schnell! Hier gilt ${limitAt(s)} km/h`)}
   if(sp*sp*Math.abs(kap)>2.4){errs.kurve+=dt;penAcc+=dt*5;note('curve','Zu schnell in der Kurve! Die Fahrgäste purzeln.')}
-  if(penAcc>=1){const p=penAcc|0;penAcc-=p;score-=p}
+  while(penAcc>=1.6){penAcc-=1.6;score-=1}
   const q=STOPS[stopIdx],mz=RT.rail?14:8;if(q&&!queue&&s>q.s+mz&&!q.req&&q.wait===0&&stopIdx>0){q.done=true;stopIdx++;score+=10;toast('Niemand wollte aus- oder einsteigen – Durchfahrt ok +10','good')}
   else if(q&&!queue&&s>q.s+mz&&!(stopIdx===STOPS.length-1&&s<q.s+12)){errs.verpasst++;pen(100,`${q.n} verpasst! −100`);q.done=true;if(stopIdx===STOPS.length-1){finish(true);return}stopIdx++}
   if(queue&&dOpen>=1&&(queue.out||queue.in)){qT+=dt;const qI=RT.rail?.28:.55;while(qT>=qI&&(queue.out||queue.in)){qT-=qI;const PC2=['#e03a2f','#2a7fc1','#c99a00','#6a4c93','#1a7f4b','#ef8a17','#3b4652','#d1495b','#5b8c5a'];if(queue.out){queue.out--;pax--;const d=bus.train?bus.doors[Math.random()*bus.doors.length|0]:bus.doors[bus.doors.length-1],ds=s-d-.625+(Math.random()-.5)*.6,sw=bus.train?3:queue.last?3.2:5.4;walk([ds,bus.train?1.7:x+1.1],[ds+(Math.random()-.5)*8,(bus.train?1.5:x)+sw+Math.random()*1.4],C(PC2[Math.random()*9|0]),1)}else{const q=STOPS[queue.i],g=q.g||0;queue.in--;pax++;moved++;score+=20;tkOffer(queue.i);q.wait--;q.g=g+1;const d=bus.train?bus.doors[g%bus.doors.length]:bus.doors[0],ds=s-d-.625;walk(bus.train?[q.s-6-g*2.6,3.4+(g%2)*.9]:[q.s-3-g*1.05,5.9+(g%2)*.5],[ds,bus.train?1.75:x+1.15],C(PC2[(g+queue.i*3)%7]),0)}}
@@ -1132,7 +1138,7 @@ function finish(missed){st='end';gas=brake=false;$('pauseB').hidden=true;$('camB
   $('endT').textContent=missed?'Endstation verpasst!':'Endstation '+(RT.hubN||'Friedrichshafen')+'!';
   $('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<stars?'on':''}"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg>`).join('');
   const rows=[['Punkte',score+(rec?' · Rekord!':'')],['Fahrgäste befördert',moved],['Fahrzeit',clock(t)],['Ø Verspätung',late>0?fmt(late):'keine'],['Rote Ampeln',errs.rot],['Verpasste Halte',errs.verpasst],['Zu schnell',Math.round(errs.schnell)+' s'],['Kurve zu schnell',Math.round(errs.kurve)+' s'],['Stehen gelassen',errs.stehen],['Unfälle',errs.unfall],['Blinker vergessen',errs.blink],['Pannendienst',errs.panne],['Geblitzt',errs.blitz],['Gegenfahrbahn',Math.round(errs.gegen)+' s'],['Am Bordstein',Math.round(errs.rand)+' s'],['Radfahrer zu knapp',errs.rad]];
-  if(firm){const pay=(RT.pay||900)*(.4+.2*stars),fare=moved*2.9,bonus=Math.max(0,score)*.5,fc=fuelUsed*(bus.battery?1.6:4.2),rep2=errs.unfall*650+Math.round(errs.rand)*10+errs.panne*250,fines=errs.blitz*35+errs.rot*90,net=pay+fare+bonus-fc-rep2-fines+EXT+(EVS.fund===2?40:0);
+  if(firm){const pay=(RT.pay||900)*(.4+.2*stars),fare=moved*2.9,bonus=Math.max(0,score)*.5,fc=fuelUsed*(bus.battery?1.6:4.2),rep2=errs.unfall*400+Math.round(errs.rand)*5+errs.panne*150,fines=errs.blitz*25+errs.rot*55,net=pay+fare+bonus-fc-rep2-fines+EXT+(EVS.fund===2?40:0);
     firm.money+=net;firm.trips++;firm.pax+=moved;firm.stars+=stars;firm.profit+=net;const ob=firm.owned[bus.n];if(ob){ob.km+=Math.max(0,s+120)/1000;ob.cond=Math.max(20,ob.cond-errs.unfall*8-1)}saveFirm();
     mkDay();if(TK.ok||TK.bad)rows.push(['Fahrkarten verkauft',`${TK.ok} richtig · ${TK.bad} falsch · ${eur(TK.inc)}`]);if(EVS.fund===2)rows.push(['Fundsache abgegeben','+40 € · +25']);if(EXT-TK.inc)rows.push(['Kontrolle & Panne',eur(EXT-TK.inc)]);
     rows.push(['Linienvergütung',eur(pay)],['Fahrgeld',eur(fare)],['Punkte-Bonus',eur(bonus)],[bus.battery?'Strom':'Diesel','−'+eur(fc)],['Reparaturen','−'+eur(rep2)],['Bußgelder','−'+eur(fines)],['Gewinn',eur(net)]);if(firm.ally&&net>0){const ab=Math.round(net*.1*100)/100;sendTx(firm.ally,ab,0);rows.push(['🤝 Allianz-Bonus an '+(firm.allyN||'Partner'),eur(ab)+' (geschenkt)'])}rows.push(...msShift({stars,late,moved,unfall:errs.unfall,rot:errs.rot,rail:!!RT.rail,ship:!!(FER&&FER.done),tok:TK.ok,wx:[...WXSEEN],score}));saveFirm();rows.push(['Kontostand',eur(firm.money)])}
@@ -1385,6 +1391,19 @@ function selRoute(i){lastSel[ROUTES[i].rail?1:0]=i;if(ri!==i){buildWorld(i);appl
 function setLiv(){const l=firm&&firm.ipo&&firm.liv&&RT&&firm.liv[RT.id];let ch=false;BUSES.forEach(b=>{const bo=l?l.b:b.body0,sp=l?l.s:b.train?b.stripe0:firm?(PAL[firm.col]||PAL[0]):b.stripe0;if(b.body!==bo||b.stripe!==sp){ch=true;b.body=bo;b.stripe=sp}});return ch}
 function applyLivery(force){const ch=setLiv();if(gl&&(ch||force)){for(const m of BUSM){if(m.all){for(const q of m.all)gl.deleteBuffer(q.b);continue}if(m.f)gl.deleteBuffer(m.f.b);if(m.r)gl.deleteBuffer(m.r.b)}buildModels();build3D()}drawPicks()}
 /* Personal */
+
+/* Versionen und Update-Mitteilungen */
+const VER=31,CHANGES={
+31:['Strafen sind lockerer: 40 % weniger Punktabzug bei Fehlern.','Zu schnell zählt erst ab 8 km/h über dem Limit.','Bußgelder und Reparaturen kosten weniger.','Spielstand-Code kann jetzt auch auf einem neuen Gerät geladen werden.','Versionsnummer im Startmenü und diese Update-Mitteilung.'],
+30:['Tagesaufgaben und Abzeichen','Wechselndes Wetter mit Nebel und Auto-Scheibenwischern','Baustellen, Reifenpanne, Glatteis, Kontrolleur, Fahrkarten verkaufen','Funk von der Leitstelle','Kurz-Chat, Hupen, Lichthupe und Allianzen','Linie 7F mit Autofähre nach Romanshorn']};
+function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('bus-ver')||0}catch(e){return 0}})();if(!force&&seen>=v)return;const L=$('updL');L.textContent='';const vs=force?[v]:Object.keys(CHANGES).map(Number).filter(k=>k>seen&&k<=v).sort((a,b)=>b-a).slice(0,2);
+  $('updT').textContent=vs.length>1?`Neu in Version ${vs[0]} und ${vs[1]}`:`Neu in Version ${vs[0]||v}`;for(const k of vs)for(const c of CHANGES[k]||[]){const li=document.createElement('li');li.textContent=c;L.appendChild(li)}
+  if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver',VER)}catch(e){}}}
+$('verB').onclick=()=>showUpd(VER,true);
+setTimeout(()=>{try{if(!localStorage.getItem('bus-ver')&&!localStorage.getItem(FKEY)){localStorage.setItem('bus-ver',VER);return}}catch(e){}if(st==='menu')showUpd()},900);
+let updSeen=VER;async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),m=tx.match(/const VER=(\d+)/);const nv=m?+m[1]:0;if(nv>VER&&nv>updSeen){updSeen=nv;const b=$('newVerB');b.textContent=`🆕 Version ${nv} ist da – tippen zum Aktualisieren`;b.hidden=false}}catch(e){}}
+setInterval(updCheck,90000);setTimeout(updCheck,15000);
+
 
 /* Autofähre: Bus fährt drauf, die Fähre fährt selbst */
 let FER=null,FERM=null;const FL=72;
