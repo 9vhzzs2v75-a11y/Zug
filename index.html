@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.4.2</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.4.3</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -129,6 +129,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
   <div class="tkP" id="tkP" hidden></div>
   <div class="ov" id="menu"><div class="card mcard">
     <button class="msec fopen" id="firmD" type="button"><span class="mi">🏢</span><span id="firmSum">Deine Firma</span><span class="chev">›</span></button>
+    <div class="qrow" id="qRow" hidden><button type="button" data-t="up">🔧 Werkstatt</button><button type="button" data-t="staff">👔 Personal</button><button type="button" data-t="boerse">📈 Börse</button><button type="button" data-t="rank">🏆 Rangliste</button></div>
     <section class="msec"><div class="msh"><span class="num">1</span>Was willst du fahren?</div>
       <div class="mode" id="modeSel" role="group" aria-label="Bus oder Zug"><button data-m="0" aria-pressed="true">🚌 Bus</button><button data-m="1" aria-pressed="false">🚆 Zug</button></div></section>
     <section class="msec"><div class="msh"><span class="num">2</span>Linie wählen</div>
@@ -157,7 +158,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
   <div class="ov" id="pauseOv" hidden><div class="card">
     <h2>Pause</h2><p>Der Bus wartet mit Warnblinker.</p>
     <button class="go" id="pUpd" type="button" hidden onclick="updGo()" style="width:100%;margin:0 0 10px">🆕 Update laden</button>
-    <div class="btns pbt"><button class="alt" id="pSnd" type="button">🔊 Ton an/aus</button><button class="alt" id="pFs" type="button">⛶ Vollbild</button></div>
+    <div class="btns pbt"><button class="alt" id="pFirm" type="button">🏢 Firma</button><button class="alt" id="pSnd" type="button">🔊 Ton an/aus</button><button class="alt" id="pFs" type="button">⛶ Vollbild</button></div>
     <div class="gq" role="group" aria-label="Grafik"><span>Grafik</span><button data-q="0">Niedrig</button><button data-q="1">Mittel</button><button data-q="2">Hoch</button></div>
     <div class="btns"><button class="go" id="resumeB">Weiterfahren</button><button class="alt" id="quitB">Zurück zur Busauswahl</button></div>
   </div></div>
@@ -265,6 +266,7 @@ body:not(.playing) .newVerB{position:fixed}
 .fsheet{position:fixed;inset:0;z-index:15;background:var(--panel);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.fsheet[hidden]{display:none}.toast{z-index:16!important}
 .fshead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);padding:max(10px,env(safe-area-inset-top)) 0 10px;margin:0 0 10px;border-bottom:1px solid var(--line)}.fshead b{font:700 22px 'Barlow Condensed',sans-serif}.fshead .go{flex:none;min-height:42px;padding:0 16px}
 .fsheet .firm{max-width:760px;margin:0 auto;border:0;background:none;padding:0}
+#qRow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-4px 0 0}#qRow[hidden]{display:none}#qRow button{min-height:44px;padding:4px 2px;font:700 14px Barlow,sans-serif;border-radius:12px;flex:none;background:#12281f;border:1px solid var(--line);color:var(--ink)}#qRow button:active{background:#1b3a2e}@media (max-width:400px){#qRow{grid-template-columns:repeat(2,minmax(0,1fr))}}
 button.fopen{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font:700 18px/1.2 'Barlow Condensed',sans-serif;color:inherit;min-height:52px;flex:none}
 .fdet .firm{margin:0;border:0;padding:0;background:none}#firmSum{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}#firmSum em{font-style:normal;color:var(--yel)}
 .srow{display:flex;gap:10px;flex-wrap:wrap}.howto{margin:0;padding-left:20px;line-height:1.5;color:#d3e1da}
@@ -1470,12 +1472,13 @@ let INTRO=true,inS0=0;document.body.classList.add('intro-on');
 function introCam(){const ss=Math.min(SMAX-200,Math.max(S0+60,inS0+t0In())),eye=Wp(ss-34,-9,16),lk=Wp(ss+40,3,2);return[eye,lk]}
 const t0In=()=>((performance.now()/1000)%240)*9;
 function introEnd(){if(!INTRO)return;INTRO=false;const el=$('intro');el.classList.add('out');document.body.classList.remove('intro-on');setTimeout(()=>{el.hidden=true;showUpd();if(!firm){if($('updOv').hidden)$('firmOv').hidden=false;else{const o0=$('updOk').onclick;$('updOk').onclick=()=>{o0&&o0();$('firmOv').hidden=false}}}},650);try{audioInit()}catch(e){}}
-$('introGo').onclick=introEnd;$('firmD').onclick=()=>{renderFirm();$('firmOv').hidden=false;$('firmOv').scrollTop=0};$('firmClose').onclick=()=>{$('firmOv').hidden=true};$('intro').addEventListener('click',e=>{if(e.target.id==='intro')introEnd()});
+$('introGo').onclick=introEnd;const openFirm=t=>{if(t)fTab=t;renderFirm();$('firmOv').hidden=false;$('firmOv').scrollTop=0};$('firmD').onclick=()=>openFirm();$('qRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openFirm(b.dataset.t)});$('pFirm').onclick=()=>{if(firm)openFirm();else toast('Gründe zuerst eine Firma.')};$('firmClose').onclick=()=>{$('firmOv').hidden=true};$('intro').addEventListener('click',e=>{if(e.target.id==='intro')introEnd()});
 setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien`},0);
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=142,VERS='1.4.2',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2'},CHANGES={
+const VER=143,VERS='1.4.3',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3'},CHANGES={
+143:['Schnellmenü im Startmenü: Werkstatt, Personal, Börse und Rangliste mit einem Tipp.','Im Pause-Menü gibt es jetzt den Knopf „🏢 Firma“, so geht das auch während der Fahrt.'],
 142:['Deine Firma öffnet sich jetzt als eigene Seite über den ganzen Bildschirm. Börse, Allianzen und Rangliste lassen sich dort sauber scrollen.'],
 141:['Keine automatische Lenkung mehr: Du lenkst den Bus jetzt komplett selbst. Wer will, kann die Lenkhilfe in den Einstellungen wieder einschalten.'],
 140:['Nachtfahrten: beleuchtete Haltestellen, Autos mit Scheinwerfern und Rücklichtern, dazu bis zu 30 % Nachtzuschlag auf die Linienvergütung.','Fahrgast-Wünsche: Rollstuhlfahrer brauchen die Rampe, Leute mit Kinderwagen wollen, dass du den Bus absenkst. Der blaue Knopf erscheint an der Haltestelle.','Nachzügler: Manchmal rennt noch jemand zum Bus. Wartest du mit offenen Türen, gibt es Bonuspunkte.','Neue Werkstatt im Firmenmenü: Klimaanlage (+12 % Fahrgeld), stärkerer Motor und Spurhalte-Assistent für jedes Fahrzeug.'],
@@ -1492,7 +1495,7 @@ function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);
-const BUILD=202612081630;let updSeen=BUILD,updV='';
+const BUILD=202612081700;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.textContent=`🆕 Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').textContent=`🆕 Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good')}}catch(e){}}
@@ -1733,7 +1736,7 @@ function renderLiv(el){if(!firm.ipo){const p=document.createElement('p');p.class
 let UIT=0,rfPend=0;['touchstart','touchmove','wheel','scroll','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#menu,#firmOv'))UIT=performance.now()},{passive:true,capture:true}));
 function renderFirmBG(){if(performance.now()-UIT<3500){if(!rfPend)rfPend=setTimeout(()=>{rfPend=0;renderFirmBG()},1500);return}renderFirm()}
 function renderFirm(){const mnu=$('firmOv'),msc=mnu?mnu.scrollTop:0;try{renderFirm0()}finally{if(mnu&&mnu.scrollTop!==msc)mnu.scrollTop=msc}}
-function renderFirm0(){const el=$('firm');el.textContent='';{const fs=$('firmSum');if(fs){fs.textContent='';const b=document.createElement('span');b.textContent=firm?firm.name:'Firma gründen';const m=document.createElement('em');m.textContent=firm?eur(firm.money):'';fs.append(b,m)}}
+function renderFirm0(){const el=$('firm');el.textContent='';{const qr=$('qRow');if(qr)qr.hidden=!firm}{const fs=$('firmSum');if(fs){fs.textContent='';const b=document.createElement('span');b.textContent=firm?firm.name:'Firma gründen';const m=document.createElement('em');m.textContent=firm?eur(firm.money):'';fs.append(b,m)}}
   if(!firm){el.innerHTML='<h3>Gründe dein Busunternehmen</h3><p class="fst">Du startest mit 5.000 € und einem Solobus. Mit jeder Fahrt verdienst du Geld und kannst neue Busse und die Konzession für die B30-Linie kaufen. Alles wird auf diesem Gerät gespeichert.</p><div class="fields"><label>Name des Unternehmens<input id="fN" maxlength="24" placeholder="z. B. Schussental Reisen" autocomplete="off"></label></div><div class="sw" id="fC"></div><div class="fbtn"><button class="go" id="fGo">Unternehmen gründen</button></div>';
     const sw=$('fC');PAL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c;b.setAttribute('aria-label','Firmenfarbe '+(i+1));b.setAttribute('aria-pressed',i===fCol);b.onclick=()=>{fCol=i;[...sw.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i))};sw.appendChild(b)});
     $('fGo').onclick=()=>{firm={ep:FEP,name:cleanN($('fN').value)||'Schussental Reisen',col:fCol,money:5000,owned:{Solobus:{km:0,cond:100}},lic:{},id:Math.random().toString(36).slice(2,10),pp:{},pf:{},ipo:null,liv:{},staff:[],slog:[],stT:Date.now(),trips:0,pax:0,stars:0,profit:0};saveFirm();sel=0;bus=BUSES[0];applyLivery();renderFirm();drawRoutes();updStart();toast('Unternehmen gegründet! Viel Erfolg.','good');sendPresence(true)};renderSave(el);updStart();return}
