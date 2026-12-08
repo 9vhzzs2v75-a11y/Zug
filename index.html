@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.0</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.1</button></h1><p class="sub">7 Bus- und 3 Zuglinien im Landkreis Ravensburg, am Bodensee und bis Ulm · mit Börse und Rangliste · allein oder mit Freunden</p></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -1393,7 +1393,8 @@ function applyLivery(force){const ch=setLiv();if(gl&&(ch||force)){for(const m of
 /* Personal */
 
 /* Versionen und Update-Mitteilungen */
-const VER=100,VERS='1.0',VNAME={100:'1.0'},CHANGES={
+const VER=110,VERS='1.1',VNAME={100:'1.0',110:'1.1'},CHANGES={
+110:['Patch 1.1: Lokführer verdienen weniger. Eine Zugschicht deiner Angestellten bringt jetzt rund 40 % weniger, beim IRE etwa 800 € statt 1.300 €.'],
 100:['Erste offizielle Version! Ab jetzt zählen wir neu: 1.0, 1.1, 1.2 …','7 Buslinien, 3 Zuglinien und die Autofähre nach Romanshorn','Firma mit Börse, Personal, Zug-Depot, Lackierung und Tagesaufgaben','Mehrspieler mit Chat, Hupen, Allianzen und gemeinsamer Börse','Wechselndes Wetter, Ereignisse, Fahrkartenverkauf und Leitstellen-Funk','Lockerere Strafen und Update-Mitteilungen bei jeder neuen Version']};
 function showUpd(v=VER,force){const seen=(()=>{try{return+localStorage.getItem('bus-ver2')||0}catch(e){return 0}})();if(!force&&seen>=v)return;const L=$('updL');L.textContent='';const vs=force?[v]:Object.keys(CHANGES).map(Number).filter(k=>k>seen&&k<=v).sort((a,b)=>b-a).slice(0,2);
   $('updT').textContent=vs.length>1?`Neu in Version ${VNAME[vs[0]]} und ${VNAME[vs[1]]}`:`Neu in Version ${VNAME[vs[0]||v]||VERS}`;for(const k of vs)for(const c of CHANGES[k]||[]){const li=document.createElement('li');li.textContent=c;L.appendChild(li)}
@@ -1593,7 +1594,7 @@ function busFree(bn,me){return!firm.staff.some((d,k)=>k!==me&&d.veh===bn)}
 function staffShift(rate){if(!firm||!firm.staff.length)return 0;let sum=0,n=0;const ev=[];
   firm.staff.forEach(d=>{const r=ROUTES.find(q=>q.id===d.rt);if(!r||!rtOK(r))return;const own0=r.rail?!!(d.veh&&firm.owned[d.veh]&&compat(BUSES.find(b=>b.n===d.veh),r)):true,own=own0||(r.rail&&!!firm.owned[BUSES[r.veh].n]);let vn=r.rail?(own0?d.veh:BUSES[r.veh].n):d.veh;const o=r.rail&&!own?null:firm.owned[vn];if(!r.rail&&(!vn||!o))return;
     if(o&&o.cond<30){ev.push(`${d.n.split(' ')[0]}: ${vn} muss in die Werkstatt`);return}
-    const pax=Math.round((18+Math.random()*40)*(r.rail?2.2:1)),fuel=r.rail?60:(BUSES.find(b=>b.n===vn)||{}).battery?35:85;let net=(r.pay*(.5+.1*d.sk)+pax*2.9-fuel)*rate-wage(d)*rate-(r.rail&&!own?RENT*rate:0);
+    const pax=Math.round((18+Math.random()*40)*(r.rail?2.2:1)),fuel=r.rail?60:(BUSES.find(b=>b.n===vn)||{}).battery?35:85;let net=(r.pay*(.5+.1*d.sk)+pax*2.9-fuel)*rate-wage(d)*rate-(r.rail&&!own?RENT*rate:0);if(r.rail&&net>0)net*=.6;
     if(Math.random()<(6-d.sk)*.012*rate){net-=650;if(o)o.cond=Math.max(20,o.cond-8);ev.push(`${d.n.split(' ')[0]} hatte einen Blechschaden (−650 €)`)}
     if(o){o.cond=Math.max(20,o.cond-.6*rate);o.km+=(r.len||15)*rate}
     d.sh++;d.earn+=net;sum+=net;n++;if(d.sh%20===0&&d.sk<5){d.sk++;ev.push(`${d.n.split(' ')[0]} ist jetzt erfahrener (${d.sk} Sterne)`)}});
