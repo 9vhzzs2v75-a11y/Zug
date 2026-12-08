@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.3</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.3.1</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -485,7 +485,7 @@ function cockpit(){const g=ctx.createLinearGradient(0,H*.72,0,H);g.addColorStop(
   ctx.lineWidth=Math.max(6,H*.025);ctx.beginPath();for(const k of[-.5,.5,1.57]){const a=-Math.PI/2+ang+k*1.6;ctx.moveTo(wx,wy);ctx.lineTo(wx+Math.cos(a)*wr,wy+Math.sin(a)*wr)}ctx.stroke();circ(wx,wy,wr*.22,'#1a201e')}
 const SNOW=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:Math.random()}));
 /* ================= 3D-Engine (WebGL) ================= */
-const gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl');
+const gl=cv.getContext('webgl',{antialias:(()=>{try{const v=localStorage.getItem('bus-gfx');return v==null?!matchMedia('(pointer:coarse)').matches:v==='2'}catch(e){return true}})(),alpha:false,preserveDrawingBuffer:false})||cv.getContext('experimental-webgl');
 const C=(()=>{const m=new Map();return h=>{let v=m.get(h);if(!v){const a=hex2(h);v=[a[0]/255,a[1]/255,a[2]/255];m.set(h,v)}return v}})();
 const Cs=(h,f)=>C(h).map(q=>q*f),PAINT=[1,0,1],GLOW=(h,f=1.6)=>C(h).map(q=>q*f);
 function mkShader(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
@@ -731,7 +731,7 @@ function build3D(){LAMPP=[];for(const c of CHK)gl.deleteBuffer(c.m.b);for(const 
     for(const[ss,o]of[[RX.s-3.5,5.4],[RX.s+3.5,-5.4]]){tfAt(mb,ss,o);mb.box(-.25,.25,0,1.1,-.25,.25,C('#f2f2f2'));mb.tf(null)}}
   {const E=fr(SMAX),f=[E.dx,0,E.dz],r=[E.rx,0,E.rz],P=(a,t,h)=>[E.x+f[0]*a+r[0]*t,E.y+h,E.z+f[2]*a+r[2]*t],mb=mbs[NC-1];mb.quad(P(0,-3000,-.4),P(0,3000,-.4),P(3200,3000,-.4),P(3200,-3000,-.4),C('#4f88b8'));
     mb.quad(P(0,-420,-.02),P(0,420,-.02),P(0,420,-.45),P(0,-420,-.45),C('#a9a49c'))}
-  CHK=mbs.map((mb,i)=>{const sc=S0+(i+.5)*CS,q=fr(sc);return{m:upl(mb.v),x:q.x,z:q.z}}).filter(c=>c.m);
+  CHK=mbs.map((mb,i)=>{const sc=S0+(i+.5)*CS,q=fr(sc);return{m:upl(mb.v),x:q.x,y:q.y,z:q.z}}).filter(c=>c.m);
   for(const e of SQ.values()){e.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,e.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(e.d),gl.STATIC_DRAW);e.n=e.d.length/5}
   buildSky()}
 function bakeInto(mb,src,M){for(let i=0;i<src.length;i+=9){const x=src[i],y=src[i+1],z=src[i+2],nx=src[i+3],ny=src[i+4],nz=src[i+5];mb.v.push(M[0]*x+M[4]*y+M[8]*z+M[12],M[1]*x+M[5]*y+M[9]*z+M[13],M[2]*x+M[6]*y+M[10]*z+M[14],M[0]*nx+M[4]*ny+M[8]*nz,M[1]*nx+M[5]*ny+M[9]*nz,M[2]*nx+M[6]*ny+M[10]*nz,src[i+6],src[i+7],src[i+8])}}
@@ -828,7 +828,7 @@ function shadowPass(eye,look,md){shInit();if(!SHF||SHF.bad)return false;const dx
   gl.bindFramebuffer(gl.FRAMEBUFFER,SHF.fb);gl.viewport(0,0,SHF.sz,SHF.sz);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   SHPASS=true;try{drawWorld(c,LVPm,md===1?0:md,false)}finally{SHPASS=false}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);return true}
-function setGQ(q){GQ=q;try{localStorage.setItem('bus-gfx',q)}catch(e){}resize();document.querySelectorAll('.gq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===GQ))}
+function setGQ(q){if((q===2)!==(GQ===2)&&st!=='menu')toast('Kantenglättung ändert sich beim nächsten Start.');GQ=q;try{localStorage.setItem('bus-gfx',q)}catch(e){}resize();document.querySelectorAll('.gq button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===GQ))}
 
 /* ===== 3D-Szene zeichnen ===== */
 let eyeS=null,lookS=null,orbY=2.5,orbP=.62,orbD=24,VPm=I4,camE=[0,0,0],flashT=0,LBL=[];
@@ -912,14 +912,14 @@ function drawWorld(eye,VPw,md,mir){VPm=VPw;const u=PC.u;
   gl.depthMask(false);drawBuf(SKY,m4.basis([1,0,0],[0,1,0],[0,0,1],eye),{emis:1.6,fogK:0});gl.depthMask(true);gl.uniform3fv(u.mulC,[1,1,1]);
   if(DL.n>.4&&STARS){gl.depthMask(false);drawBuf(STARS,m4.basis([1,0,0],[0,1,0],[0,0,1],eye),{emis:2,fogK:0,alpha:1});gl.depthMask(true)}
   drawBuf(BASE,I4);gl.uniform1f(u.nite,0);drawBuf(MTN,m4.basis([1,0,0],[0,1,0],[0,0,1],[eye[0],0,eye[2]]),{fogK:WX==='fog'?1:.42,emis:.08});gl.uniform1f(u.nite,DL.n);}
-  {const RR=SHPASS?(SHR*1.6+60)**2:1250*1250;for(const c of CHK){const dx=c.x-eye[0],dz=c.z-eye[2];if(dx*dx+dz*dz<RR)drawBuf(c.m,I4)}}
+  {const fF=fogNF()[1]+120,RR=SHPASS?(SHR*1.6+60)**2:mir?Math.min(fF,560)**2:Math.min([800,1050,1250][GQ],fF)**2;for(const c of CHK){const dx=c.x-eye[0],dz=c.z-eye[2];if(dx*dx+dz*dz>=RR)continue;if(!SHPASS&&VPw[3]*c.x+VPw[7]*c.y+VPw[11]*c.z+VPw[15]<-200)continue;drawBuf(c.m,I4)}}
   const near=(ss,r=600)=>Math.abs(ss-s)<r;
   for(const L of LIGHTS)if(near(L.s)){const ph=phase(L),Fq=frameAt(L.s+1.5,RT.rail?3.2:5.3,0,0,0);[[[1.7,.2,.15],ph==='red'||ph==='ry'],[[1.8,1.2,.1],ph==='yellow'||ph==='ry'],[[.2,1.7,.5],ph==='green']].forEach(([c,on],k)=>drawBuf(LAMP,m4.basis(Fq.f,Fq.u,Fq.r,Mx(Fq,-.27,5.38-k*.45,0),.08,.32,.32),{tint:on?c:[.12,.13,.14],emis:on?1:0}))}
   if(RT.rail){const dbl=!RT.single;for(const RX of RAILS)if(near(RX.s,700)){const q=fr(RX.s),ang=(1-(RX.arm||0))*1.5,c=Math.cos(ang),sn=Math.sin(ang),fl=(performance.now()/500|0)%2;
       for(const[t,sg]of[[dbl?8.6:5.2,-1],[dbl?-12.1:-5.2,1]]){const piv=[q.x+q.rx*t+q.dx*sg*-3.8,q.y+1.0,q.z+q.rz*t+q.dz*sg*-3.8],dir=[q.dx*sg*c,sn,q.dz*sg*c],up=[-q.dx*sg*sn,c,-q.dz*sg*sn];drawBuf(ARM,m4.basis(dir,up,[q.rx,0,q.rz],piv),{});const lp=[q.x+q.rx*t+q.dx*sg*-4.4,q.y+1.7,q.z+q.rz*t+q.dz*sg*-4.4];drawBuf(LAMP,m4.basis([q.rx,0,q.rz],[0,1,0],[q.dx,0,q.dz],lp,.12,.25,.25),{tint:RX.arm>.05&&fl?[1.8,.15,.1]:[.25,.05,.05],emis:RX.arm>.05?1:0})}
       if(RX.arm>.4)for(const[t,sg,ci2]of[[dbl?13:9,-1,0],[dbl?-17:-9,1,1]]){const f=[q.rx*sg,0,q.rz*sg],p=[q.x+q.rx*t+q.dx*sg*-1.7,q.y+.03,q.z+q.rz*t+q.dz*sg*-1.7];drawBuf(CARM[CT[ci2].n],m4.basis(f,[0,1,0],[-f[2],0,f[0]],p),{paint:C(CCOL[(RX.s|0+ci2*3)%CCOL.length])})}}
     }
-  else for(const RX of RAILS)if(near(RX.s,700)){const act=RX.st!=='idle',fl=(performance.now()/500|0)%2,ang=RX.arm*1.5;
+  else for(const RX of RAILS)if(near(RX.s,700)){const act=RX.st!=='idle',fl=(performance.now()/500|0)%2,ang=(1-(RX.arm||0))*1.5;
     for(const[ss,o,sg]of[[RX.s-7,5.2,1],[RX.s+7,-5.2,-1]]){const Fq=frameAt(ss,o,sg>0?0:Math.PI,0,0);for(const k of[0,1])drawBuf(LAMP,m4.basis(Fq.f,Fq.u,Fq.r,Mx(Fq,-.1,1.75,(k?.25:-.25)),.1,.26,.26),{tint:act&&(fl^k)?[1.8,.15,.1]:[.25,.05,.05],emis:act?1:0})}
     for(const[ss,o,sg]of[[RX.s-3.5,5.4,1],[RX.s+3.5,-5.4,-1]]){const q=fr(ss),c=Math.cos(ang),sn=Math.sin(ang),dir=[-q.rx*sg*c,sn,-q.rz*sg*c],up=[q.rx*sg*sn,c,q.rz*sg*sn];drawBuf(ARM,m4.basis(dir,up,[q.dx,0,q.dz],[q.x+q.rx*o,q.y+1.0,q.z+q.rz*o]))}
     if(RX.st==='mp'&&RX.mp&&RX.mpd!=null){const q=fr(RX.s),f=[q.rx,0,q.rz],P=[q.x+f[0]*RX.mpd,q.y+.12+tOff(RX.s,RX.mpd-20),q.z+f[2]*RX.mpd];drawBusF(RX.mp.bt,{f,u:[0,1,0],r:[-f[2],0,f[0]],p:P},null,{})}
@@ -963,7 +963,7 @@ function render(){if(!gl)return;const md=camMode,b=bus,dtc=Math.min(.05,fdt||.01
     if(!eyeS){eyeS=eye;lookS=look}const k=Math.min(1,dtc*5);eyeS=eyeS.map((v,i)=>v+(eye[i]-v)*k);lookS=lookS.map((v,i)=>v+(look[i]-v)*Math.min(1,dtc*8));eye=eyeS;look=lookS}
   {const q=fr(s),lat=(eye[0]-q.x)*q.rx+(eye[2]-q.z)*q.rz,lon=(eye[0]-q.x)*q.dx+(eye[2]-q.z)*q.dz,gy=hillAt(s+lon)+tOff(s+lon,lat)+1.2;if(eye[1]<gy)eye[1]=gy}
   if(INTRO&&st==='menu'){const cc=introCam();eye=cc[0];look=cc[1]}camE=eye;const P=m4.persp(fov,W/H,md===1?.8:1.6,6000),V=m4.look(eye,look,[0,1,0]),VPmain=m4.mul(P,V);
-  if(md===1&&!b.train&&mirFB()&&(frameN++&1)){const me=Mx(F,.4,2.6,0),ml=add(add(me,F.f,-12),[0,-1.1,0]),Pm=m4.persp(.78,2,.5,2500);Pm[0]*=-1;Pm[4]*=-1;Pm[8]*=-1;Pm[12]*=-1;
+  if(md===1&&!b.train&&mirFB()&&(frameN++%(GQ>=2?2:3)===0)){const me=Mx(F,.4,2.6,0),ml=add(add(me,F.f,-12),[0,-1.1,0]),Pm=m4.persp(.78,2,.5,2500);Pm[0]*=-1;Pm[4]*=-1;Pm[8]*=-1;Pm[12]*=-1;
     gl.bindFramebuffer(gl.FRAMEBUFFER,MIR.fb);gl.viewport(0,0,512,256);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);VRES=[512,256];drawWorld(me,m4.mul(Pm,m4.look(me,ml,[0,1,0])),1,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}
   curF=F;SHON=GQ>=2&&DL.n<.7&&shadowPass(eye,look,md);VRES=[cv.width,cv.height];drawWorld(eye,VPmain,md,false);
   if(md===1&&!b.train)drawCab(F,eye,V,fov);
@@ -975,10 +975,10 @@ function proj(p){const v=VPm,x0=v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12],y0=v[1]*p[0]
 function overlay(cock){ctx.clearRect(0,0,W,H);
   for(const[p,nm,col]of LBL){const q=proj(p);if(!q)continue;ctx.font=`700 14px ${FONT}`;const tw=ctx.measureText(nm).width+26;rr(q[0]-tw/2,q[1]-11,tw,22,11,'rgba(15,32,28,.85)');circ(q[0]-tw/2+12,q[1],5,col);ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(nm,q[0]-tw/2+21,q[1]+1)}
   if(WX==='rain'){ctx.strokeStyle='rgba(200,215,235,.55)';ctx.lineWidth=1.2;ctx.beginPath();for(const f of SNOW){f.y+=(.6+f.z*.5)*fdt;f.x+=(f.x-.5)*Math.abs(v)*.01*fdt;if(f.y>1||f.x<0||f.x>1){f.y=Math.random()*.2;f.x=Math.random()}const X=f.x*W,Y=f.y*H;ctx.moveTo(X,Y);ctx.lineTo(X-1.5,Y+10+f.z*14)}ctx.stroke()}
-  if(WX==='snow'){ctx.fillStyle='rgba(255,255,255,.85)';for(const f of SNOW){f.y+=(.05+f.z*.09)*fdt+Math.abs(v)*.0025*fdt*f.z;f.x+=((f.x-.5)*Math.abs(v)*.012*f.z+Math.sin(t*.8+f.z*9)*.01)*fdt;if(f.y>1||f.x<0||f.x>1){f.y=Math.random()*.3;f.x=.2+Math.random()*.6;if(Math.abs(v)<3){f.y=0;f.x=Math.random()}}ctx.beginPath();ctx.arc(f.x*W,f.y*H,.8+f.z*1.8,0,7);ctx.fill()}}
+  if(WX==='snow'){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();for(const f of SNOW){f.y+=(.05+f.z*.09)*fdt+Math.abs(v)*.0025*fdt*f.z;f.x+=((f.x-.5)*Math.abs(v)*.012*f.z+Math.sin(t*.8+f.z*9)*.01)*fdt;if(f.y>1||f.x<0||f.x>1){f.y=Math.random()*.3;f.x=.2+Math.random()*.6;if(Math.abs(v)<3){f.y=0;f.x=Math.random()}}const rr2=.8+f.z*1.8;ctx.moveTo(f.x*W+rr2,f.y*H);ctx.arc(f.x*W,f.y*H,rr2,0,7)}ctx.fill()}
   if(cock)drawGlass();
   if(flashT>0){flashT-=fdt;ctx.fillStyle=`rgba(255,255,255,${Math.max(0,flashT/.3)*.85})`;ctx.fillRect(0,0,W,H)}
-  const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.45,W/2,H*.55,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,10,20,.22)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+  if(GQ>=1)return;const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.45,W/2,H*.55,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,10,20,.22)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
 
 
 /* Busse für die Auswahl (Seitenansicht) */
@@ -1450,7 +1450,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=130,VERS='1.3',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3'},CHANGES={
+const VER=131,VERS='1.3.1',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1'},CHANGES={
+131:['Bahnschranken gehen jetzt richtig herum auf und zu.','Schneller: Was hinter dir liegt oder im Nebel verschwindet, wird nicht mehr gezeichnet.','Rückspiegel, Schneefall und Kantenglättung brauchen weniger Leistung.'],
 130:['Geld gibt es jetzt an jeder Haltestelle. Dein Kontostand steht beim Fahren immer unten in der Anzeige.','Mehr Tankstellen auf allen Buslinien.','Weniger Geldstrafen bei Unfällen, Blitzern und roten Ampeln.','Baustellen haben jetzt eine Ampel: Der Gegenverkehr wartet, bis du durch bist.','Schlauere Autofahrer: Sie halten Abstand und bremsen, statt in dich reinzufahren.','Zebrastreifen in den Orten. Fußgänger haben Vorrang!','Fußwege an den Landstraßen, mit Spaziergängern.','Der Vollbild-Knopf ist zurück, auf dem iPhone mit Anleitung.','Rangliste und Börse lassen sich wieder scrollen.','Bessere Leistung: Die Auflösung passt sich automatisch an dein Handy an.'],
 122:['Neustart: Alle Firmen wurden gelöscht. Gründe deine Firma neu, alle starten wieder bei 5.000 €.','Alte Spielstand-Codes von vor dem Neustart gelten nicht mehr.'],
 121:['Der blaue Regio-Shuttle kostet jetzt 6.000 € im Zug-Depot. Wer ihn schon hat, behält ihn.'],
