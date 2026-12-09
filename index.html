@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.9</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.9.1</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -779,7 +779,7 @@ function varyB(){const OLD=/Ravensburg|Weingarten|Markdorf|Tettnang|Wangen|Biber
     if(OLD.test(tw.n)&&r>.42&&r<.78&&!B.flat&&B.h<12){B.fach=1;B.col='#f3ede0';B.rc=r<.6?'#8e3a2a':'#6b3a2c';B.rh=Math.min(Math.abs(B.oo-B.oi)*.6,6.5)}}
   BL.push(...addl)}
 
-let LX=[],RADW=[];
+let LX=[],RADW=[],FW=[];
 function forestAdd(){if(RT.rail)return;const S=[...TOWNS].sort((a,b)=>a.a-b.a),G=[];let prev=STOPS[0].s-120;for(const t of S){if(t.a>prev+300)G.push([prev,t.a]);prev=Math.max(prev,t.b)}if(END+300>prev+300)G.push([prev,Math.min(SMAX-80,END+300)]);let h=0;for(const c of RT.id)h=(h*31+c.charCodeAt(0))%101;
   for(const[a0,b0]of G){const a=a0+70,b=b0-70;for(let i=Math.max(0,sIdx(a));i<Math.min(N,sIdx(b));i++){const ss=S0+i*SL,nz=Math.sin(ss/210+h)+.55*Math.sin(ss/71+h*.7);if(nz<-.15)continue;if(STOPS.some(q=>Math.abs(q.s-ss)<55)||JUNC.some(J=>Math.abs(J.s-ss)<24)||RAILS.some(X=>Math.abs(X.s-ss)<34)||LIGHTS.some(L=>Math.abs(L.s-ss)<40)||STATIONS.some(q=>Math.abs(q.s-ss)<60)||bAt(ss)>0||inWater(ss)||(RT.LAND||[]).some(L=>ss>L.a-20&&ss<L.b+20))continue;
     const e=Math.min(1,(ss-a)/50,(b-ss)/50,(nz+.15)*2);for(const side of[-1,1]){if(side<0&&shoreAt(ss))continue;if(rnd()<.75*e)SP[i].push({k:rnd()<.78?'fir':'bare',o:side*(10+rnd()*12),z:.9+rnd()*.5});for(let n=0;n<2;n++)if(rnd()<.85*e)SP[i].push({k:rnd()<.85?'fir':'bare',o:side*(22+rnd()*34),z:1+rnd()*.6,lo:n});if(rnd()<.8*e)SP[i].push({k:'fir',o:side*(56+rnd()*60),z:1.1+rnd()*.7,lo:1});if(rnd()<.45*e)SP[i].push({k:'fir',o:side*(116+rnd()*70),z:1.2+rnd()*.7,lo:1})}}}}
@@ -798,6 +798,7 @@ function lxPlan(){LX=[];RADW=[];if(RT.rail)return;let h=0;for(const c of RT.id)h
   for(let k=0;k<3;k++)lxPick(ks[(h+k)%4],'out',k<2?edge:null,1);
   lxPick('fuss','out',(a,L)=>TOWNS.some(t=>!t.big&&((a>t.b+30&&a<t.b+300)||(a+L<t.a-30&&a+L>t.a-300))),2);
   if(XMAS_ON)lxPick('wm','in',null,2);
+  fwPlan();
   if(!RT.WATER){let a=null;for(let ss=STOPS[0].s+80;ss<END-100;ss+=4){const ok=!inTown(ss)&&!inTown(ss+30)&&!inTown(ss-30)&&!STOPS.some(q=>Math.abs(q.s-ss)<35)&&!JUNC.some(J=>Math.abs(J.s-ss)<14)&&!RAILS.some(X=>Math.abs(X.s-ss)<22)&&!turnAt(ss,12)&&!rbAt(ss,20)&&!bAt(ss)&&!shoreAt(ss)&&!STATIONS.some(q=>Math.abs(q.s-ss)<40)&&!LX.some(x=>ss>x.a-10&&ss<x.a+x.L+10&&x.sg<0)&&limAt(sIdx(ss),-1)>10&&!(UML&&ss>UML.a-40&&ss<UML.b+40);
       if(ok&&a===null)a=ss;if(!ok&&a!==null){if(ss-a>80)RADW.push([a,ss]);a=null}}if(a!==null&&END-100-a>80)RADW.push([a,END-100]);
     for(const[a2,b2]of RADW)for(let i=sIdx(a2);i<=sIdx(b2);i++)if(SP[i])SP[i]=SP[i].filter(o=>!(o.o<-5.6&&o.o>-9.8&&['fir','bare','lamp','xmas'].includes(o.k)))}}
@@ -841,6 +842,21 @@ function lxBuild(mbs,ci){if(RT.rail)return;const asp=C('#5d6168'),wl=C('#eef1f3'
       if(((ss/2)|0)%2===0)for(const o of[2.55,-2.67])mb.quad(Wp(ss,o,.04),Wp(ss+1,o,.04),Wp(ss+1,o+.12,.04),Wp(ss,o+.12,.04),C('#eef1f3'));if(((ss/2)|0)%30===7){bikeSym(mb,ss,3.3);bikeSym(mb,ss+30,-3.3,1)}mb.det=d0}}
   // Lichterketten über der Straße
   if(XMAS_ON)for(const tw of TOWNS){if(!tw.big)continue;for(let ss=Math.max(S0+8,tw.a)+10;ss<Math.min(SMAX-20,tw.b);ss+=56){if(turnAt(ss,10)||rbAt(ss,20))continue;const mb=mbs[ci(ss)],d0=mb.det;mb.det=true;const A=Wp(ss,7.8,6.1),B=Wp(ss+14,-7.8,6.1);for(let k=1;k<14;k++){const t2=k/14,y=-1.1*4*t2*(1-t2),p=[A[0]+(B[0]-A[0])*t2,A[1]+(B[1]-A[1])*t2+y,A[2]+(B[2]-A[2])*t2];bulb(mb,p,GLOW(['#ff4d4d','#ffd23f','#ffffff','#5ad1ff'][k%4],1.8))}mb.det=d0}}}
+
+function fwPlan(){FW=[];if(RT.rail)return;let last=-1e9;for(let a=STOPS[0].s+150;a<END-150;a+=10){if(a-last<220)continue;if(inTown(a)||inTown(a+40)||inTown(a-40))continue;const sg=rnd()<.5?-1:1,len=55+rnd()*65,ang=(rnd()-.5)*.7,sh=len*Math.tan(ang),s0=Math.min(a,a+sh)-8,s1=Math.max(a,a+sh)+8;
+    if(STOPS.some(q=>Math.abs(q.s-a)<45)||JUNC.some(J=>Math.abs(J.s-a)<40)||RAILS.some(X=>Math.abs(X.s-a)<50)||LIGHTS.some(l=>Math.abs(l.s-a)<45)||STATIONS.some(q=>Math.abs(q.s-a)<60)||turnAt(a,20)||rbAt(a,30)||bAt(a)>0||inWater(a)||(sg<0&&shoreAt(a))||(UML&&a>UML.a-60&&a<UML.b+60)||(RT.LAND||[]).some(L=>L.b>s0-10&&L.a<s1+10)||LX.some(x=>x.sg===sg&&x.a<s1+15&&x.a+x.L>s0-15)||EXITS.some(e=>Math.abs(e.s-a)<350)||ZEB.some(z=>Math.abs(z.s-a)<20))continue;
+    let ok=true;for(let i=sIdx(s0);i<=sIdx(s1)&&ok;i++)if(limAt(i,sg)<len*.6+6)ok=false;if(!ok)continue;const L2=Math.min(len,limAt(sIdx(a),sg)-4);
+    if(BL.some(b=>{const b0=S0+b.n0*SL,b1=S0+b.n1*SL;if(b1<s0||b0>s1)return false;for(let o=6;o<L2;o+=4){const ss=a+o*Math.tan(ang);if(ss>b0-4&&ss<b1+4&&o>Math.min(b.oi*sg,b.oo*sg)-3&&o<Math.max(b.oi*sg,b.oo*sg)+3)return true}return false}))continue;
+    const f={a,sg,len:L2,ang,tr:rnd()<.3};FW.push(f);last=a;
+    for(let i=sIdx(s0);i<=sIdx(s1);i++)if(SP[i])SP[i]=SP[i].filter(o=>{const v=o.o*sg;if(v<4.5||v>L2+4)return true;const ss=S0+i*SL,c=a+v*Math.tan(ang);return Math.abs(ss-c)>(['fir','bare'].includes(o.k)?4.5:2.6)||['light','H','ne5','lim','ort','ende','gef','adv','kfz','kfzEnde','wegw'].includes(o.k)})}}
+const TPFW=()=>sTex('fwSign',256,420,(g,w,h)=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#d0271d';g.lineWidth=30;g.beginPath();g.arc(128,128,104,0,7);g.stroke();g.fillStyle='#fff';g.fillRect(8,268,w-16,144);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(11,271,w-22,138);gtxt(g,'Landwirt-',w/2,305,40,'#111',w-30);gtxt(g,'schaftlicher',w/2,345,40,'#111',w-30);gtxt(g,'Verkehr frei',w/2,385,40,'#111',w-30)});
+function fwBuild(mbs,ci){if(!FW.length)return;const dirt=C('#8b7a62'),rut=C('#6f604c'),gras=C('#93a37f'),gy=C('#9aa1a8');
+  for(const f of FW){const mb=mbs[ci(f.a)],tn=Math.tan(f.ang),P=(o,w,h)=>{const v=o,ss=f.a+v*tn+w/Math.cos(f.ang),q=fr(ss),oo=f.sg*v;return[q.x+q.rx*oo,q.y+h+tOff(ss,oo),q.z+q.rz*oo]};
+    for(let o=4.1;o<f.len;o+=3){const o2=Math.min(f.len,o+3),Q=(w0,w1,h,col)=>mb.quad(P(o,w0,h),P(o2,w0,h),P(o2,w1,h),P(o,w1,h),col);Q(-1.7,1.7,.03,dirt);Q(-1.2,-.7,.04,rut);Q(.7,1.2,.04,rut);if(o>6)Q(-.35,.35,.045,gras)}
+    {const q=fr(f.a-3.2),oo=f.sg*5.2,base=[q.x+q.rx*oo,q.y+tOff(f.a-3.2,oo),q.z+q.rz*oo],d0=mb.det;mb.det=true;mb.box(base[0]-.05,base[0]+.05,base[1],base[1]+2.5,base[2]-.05,base[2]+.05,gy);mb.det=d0;sq(TPFW(),[base[0]-q.rx*f.sg*.07,base[1]+2.05,base[2]-q.rz*f.sg*.07],[q.dx,0,q.dz],.62,1.02)}
+    if(f.tr){const o=Math.min(f.len-6,18+(f.a*7%20)),ss=f.a+o*tn,d0=mb.det;mb.det=true;tfAt(mb,ss,f.sg*o,0,f.sg*(Math.PI/2-f.ang));const gr=C(['#2f7a3a','#c8102e','#1f5fb8'][(f.a/10|0)%3]),bk=C('#1d2126');
+      mb.box(-2.2,1.2,.9,1.9,-.8,.8,gr);mb.box(-2.2,-.6,1.9,3.1,-.75,.75,C('#9fc0d4'));mb.box(-2.3,-.5,3.1,3.25,-.85,.85,gr);mb.box(.7,1.3,1.9,2.6,-.06,.06,bk);
+      for(const z of[-.95,.95]){mb.box(-2.1,-.7,0,1.45,z-.25,z+.25,bk);mb.box(.4,1.2,0,.8,z-.2,z+.2,bk)}mb.tf(null);mb.det=d0}}}
 function bulb(mb,p,col,r=.13){mb.quad([p[0]-r,p[1]-r,p[2]],[p[0]+r,p[1]-r,p[2]],[p[0]+r,p[1]+r,p[2]],[p[0]-r,p[1]+r,p[2]],col);mb.quad([p[0],p[1]-r,p[2]-r],[p[0],p[1]-r,p[2]+r],[p[0],p[1]+r,p[2]+r],[p[0],p[1]+r,p[2]-r],col)}
 function bikeSym(mb,ss,o,rev){const d0=mb.det;mb.det=true;const w=C('#f4f6f7'),P=(u,v)=>Wp(ss+(rev?-u:u),o+v,.05),seg=(u0,v0,u1,v1,t=.07)=>{const du=u1-u0,dv=v1-v0,l=Math.hypot(du,dv)||1,nu=-dv/l*t,nv=du/l*t;mb.quad(P(u0+nu,v0+nv),P(u1+nu,v1+nv),P(u1-nu,v1-nv),P(u0-nu,v0-nv),w)};
   for(const cu of[-.55,.55])for(let k=0;k<6;k++){const a1=k/6*6.283,a2=(k+1)/6*6.283;seg(cu+Math.cos(a1)*.38,Math.sin(a1)*.38,cu+Math.cos(a2)*.38,Math.sin(a2)*.38,.05)}
@@ -1264,7 +1280,7 @@ function build3D(){hubClear();airClear();LAMPP=[];for(const c of CHK)for(const m
   {const E=fr(SMAX),f=[E.dx,0,E.dz],r=[E.rx,0,E.rz],P=(a,t,h)=>[E.x+f[0]*a+r[0]*t,E.y+h,E.z+f[2]*a+r[2]*t],mb=mbs[NC-1];mb.quad(P(0,-3000,-.4),P(0,3000,-.4),P(3200,3000,-.4),P(3200,-3000,-.4),C('#4f88b8'));
     mb.quad(P(0,-420,-.02),P(0,420,-.02),P(0,420,-.45),P(0,-420,-.45),C('#a9a49c'))}
   if(!RT.rail)for(const st2 of STOPS){const P=Wp(st2.s-7,6.4,.16);LAMPP.push([P[0],P[1],P[2],st2.s])}
-  hubBuild(mbs,ci);airBuild(mbs,ci);stBuild(mbs,ci);cgBuild(mbs,ci);busStBuild(mbs,ci);shBuild(mbs,ci);lindauBuild(mbs,ci);depBuild(mbs,ci);umlBuild(mbs,ci);harbBuild(mbs,ci);lxBuild(mbs,ci);
+  hubBuild(mbs,ci);airBuild(mbs,ci);stBuild(mbs,ci);cgBuild(mbs,ci);busStBuild(mbs,ci);shBuild(mbs,ci);lindauBuild(mbs,ci);depBuild(mbs,ci);umlBuild(mbs,ci);harbBuild(mbs,ci);lxBuild(mbs,ci);fwBuild(mbs,ci);
   CHK=mbs.map((mb,i)=>{const sc=S0+(i+.5)*CS,q=fr(sc);return{m:upl(mb.v,1),d:upl(mb.dv,1),f:upl(mb.fv,1),x:q.x,y:q.y,z:q.z}}).filter(c=>c.m||c.d||c.f);
   if(HMB){const m=upl(HMB.v,1),d=upl(HMB.dv,1);if(m)CHK.push({m,d,f:null,x:m.c[0],y:m.c[1],z:m.c[2],big:1});HMB=null}
   for(const e of SQ.values()){e.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,e.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(e.d),gl.STATIC_DRAW);e.n=e.d.length/5}
@@ -2036,7 +2052,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=190,VERS='1.9',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9'},CHANGES={
+const VER=191,VERS='1.9.1',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1'},CHANGES={
+191:['Feldwege: An den Landstraßen zweigen jetzt Feld- und Waldwege mit Fahrspuren und Grasstreifen ab, mit Schild „Landwirtschaftlicher Verkehr frei“ und ab und zu einem geparkten Traktor.'],
 190:['Weihnachts-Event bis 19. Dezember: Fahr die Sprudel-Tour von Unterankenreute über Ravensburg, Friedrichshafen und Obereisenbach nach Wangen einmal und bekomme den Weihnachts-Sprudelbus mit Lichterkette geschenkt.','Landstraßen leben: Supermärkte, Discounter, Baumarkt, Bäckerei und der Burger-Drive-in BurgerBox mit Parkplätzen und Werbemasten.','Neue Dörfer zwischen den Städten, Sportplätze mit Fußballfeld und Flutlicht, echte dichte Wälder.','Radwege: Schutzstreifen mit Fahrrad-Symbol in den Orten und eigene Radwege an der Landstraße.','Weihnachtliches Design: Schnee und Lichterkette im Menü, Weihnachtsmärkte und Lichterketten über den Straßen.'],
 185:['Schneesturm: Bei wechselndem Wetter kann aus Schnee ein Schneesturm werden, mit dichtem Schneetreiben, schlechter Sicht, Windböen, die den Bus versetzen, und glatter Straße. Auch direkt in den Einstellungen wählbar.','Mehr Vielfalt bei Gebäuden: Walmdächer, Solardächer, Dachgauben, Schornsteine und farbige Fensterläden.','Bahn und Bus zusammen: An Zugbahnhöfen warten Anschlussbusse vor dem Bahnhof, an Bus-Haltestellen „Bahnhof“ steht ein Zug am Gleis hinter dem Bahnhofsgebäude.'],
 184:['Der alte Weichen-Knopf ist weg. Weichen stellst du nur noch im Gleisplan, der 1000 m vorher erscheint.'],
@@ -2067,7 +2084,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);
-const BUILD=202612091400;let updSeen=BUILD,updV='';
+const BUILD=202612091500;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
