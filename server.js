@@ -1,4 +1,4 @@
-// Bus-Simulator Oberschwaben – PC-Server
+// RegioDrive – PC-Server
 // Startet das Spiel und den Mehrspieler-Server auf deinem PC. Braucht nur Node.js (ab Version 18), keine weiteren Pakete.
 // Aufruf: node server.js   (Optionen: --port 8080  --no-browser)
 'use strict';
@@ -137,7 +137,7 @@ srv.on('listening', () => {
   const me = `http://localhost:${PORT}`;
   console.log('');
   console.log('  ==============================================');
-  console.log('   Bus-Simulator Oberschwaben läuft!');
+  console.log('   RegioDrive läuft!');
   console.log('  ==============================================');
   console.log(`   Auf diesem PC:        ${me}`);
   for (const u of lanUrls()) console.log(`   Freunde im selben WLAN: ${u}`);
