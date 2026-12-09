@@ -24,7 +24,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.8.3</button></h1></header>
+<header><h1>Bus-Simulator Oberschwaben <button class="ver" id="verB" type="button">Version 1.8.4</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -1648,7 +1648,7 @@ function liveMoney(){if(!firm||st!=='play'||CG)return;const nS=Math.max(1,STOPS.
   const tgt=(payOf(RT))*.4*Math.min(stopIdx,nS)/nS+moved*fareK()*(UP.ac?1.12:1)+EXT-(errs.unfall*200+errs.panne*80+errs.blitz*15+errs.rot*30)-LV.fu,d=tgt-LV.tot;
   if(Math.abs(d)>=.01){firm.money=Math.max(0,firm.money+d);LV.tot=tgt;const n=performance.now();if(n-LV.fx>2600)LV.fd=0;LV.fd+=d;LV.fx=n}
   if(LV.sv){LV.sv=0;saveFirm()}}
-function hud(){liveMoney();{const wb=$('wchB'),q=CG&&st==='play'&&cgNext(),pn=$('wchP'),show=!!(q&&q.a-s<1000);pn.hidden=!show;if(show)drawWch(q);wb.hidden=!q||show;if(q){const k=CSEL[q.i]||0,nd=cgNeed(q);wb.textContent=`Weiche ${Math.round(q.a-s)} m: ${['Hauptgleis','Gleis 1','Gleis 2'][k]}`;wb.classList.toggle('ok',k===nd);wb.classList.toggle('bad',k!==nd)}}{const g=(hillAt(s+12)-hillAt(s-12))/24*100;E.alt.textContent=Math.round(elAt(s))+' m';E.grd.textContent=Math.abs(g)<1.5?'eben':(g<0?'↘ ':'↗ ')+Math.round(Math.abs(g))+' %';E.grd.classList.toggle('dn',g<-4)}E.gearB.textContent=gear<0?'R':bus.train?'F':(auto?'D':'M')+gear;const rq=(rpm-700)/1750;E.rpmF.style.width=Math.max(0,Math.min(100,rq*100))+'%';E.rpmF.classList.toggle('hi',rq>.93);
+function hud(){liveMoney();{const wb=$('wchB'),q=CG&&st==='play'&&cgNext(),pn=$('wchP'),show=!!(q&&q.a-s<1000);pn.hidden=!show;if(show)drawWch(q);wb.hidden=true;if(q){const k=CSEL[q.i]||0,nd=cgNeed(q);wb.textContent=`Weiche ${Math.round(q.a-s)} m: ${['Hauptgleis','Gleis 1','Gleis 2'][k]}`;wb.classList.toggle('ok',k===nd);wb.classList.toggle('bad',k!==nd)}}{const g=(hillAt(s+12)-hillAt(s-12))/24*100;E.alt.textContent=Math.round(elAt(s))+' m';E.grd.textContent=Math.abs(g)<1.5?'eben':(g<0?'↘ ':'↗ ')+Math.round(Math.abs(g))+' %';E.grd.classList.toggle('dn',g<-4)}E.gearB.textContent=gear<0?'R':bus.train?'F':(auto?'D':'M')+gear;const rq=(rpm-700)/1750;E.rpmF.style.width=Math.max(0,Math.min(100,rq*100))+'%';E.rpmF.classList.toggle('hi',rq>.93);
   E.fuelF.style.width=fuel+'%';E.fuelF.classList.toggle('hi',fuel<15);E.fuelL.textContent=`${bus.train?(bus.battery?'Strom':'Tank'):bus.battery?'Akku':'Tank'} ${Math.round(fuel)} %`;
   const fl=(performance.now()/420|0)%2;E.blL.classList.toggle('on',blink<0||haz);E.blR.classList.toggle('on',blink>0||haz);E.blL.classList.toggle('fl',(blink<0||haz)&&fl);E.blR.classList.toggle('fl',(blink>0||haz)&&fl);{const hb=$('hzB');hb.classList.toggle('on',haz);hb.classList.toggle('fl',haz&&fl)}if((blink||haz)&&st==='play'&&!paused&&fl!==tkPh){tkPh=fl;sfx('tick')}else if(!blink&&!haz)tkPh=fl;
   const kmh=Math.round(Math.abs(v)*3.6),lim=limitAt(s);E.spd.textContent=kmh;E.lim.textContent=lim;E.lim.classList.toggle('warn',kmh>Math.max(lim,limitAt(s-40))+5);
@@ -1929,7 +1929,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=183,VERS='1.8.3',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3'},CHANGES={
+const VER=184,VERS='1.8.4',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4'},CHANGES={
+184:['Der alte Weichen-Knopf ist weg. Weichen stellst du nur noch im Gleisplan, der 1000 m vorher erscheint.'],
 183:['Der Gleisplan-Bildschirm für die Weichen sitzt jetzt weiter unten, direkt über der Notbremse.'],
 182:['Haltestelle verpasst? Halte an und fahr im Rückwärtsgang zurück (bei Stillstand auf − tippen). Erst wenn du deutlich zu weit bist (Bus 70 m, Zug 170 m, Güterzug 110 m), gilt der Halt als verpasst.'],
 181:['Zug voraus: Auf den Bahnstrecken fährt jetzt manchmal ein anderer Zug vor dir. Signale werden rot, solange der Abschnitt belegt ist, und du musst warten. Die Wartezeit wird bei der Pünktlichkeit angerechnet.','Güterzüge: Personenzüge haben Vorrang. Im Güterverkehr kann ein Personenzug vor dir fahren und an den Bahnhöfen halten.','Neuer Gleisplan: 1000 m vor jedem Güterbahnhof erscheint ein kleiner Bildschirm mit dem Gleislayout. Tippe einfach auf das Gleis, auf das du fahren willst.','Güterzüge haben gemischte Wagen: Container, Holz, Kies, Kesselwagen und Schiebewandwagen, beladen und leer sichtbar.','Personal bringt deutlich weniger Geld als selbst fahren.','Neu: Betriebskosten. Alle 5 Minuten kostet jedes Fahrzeug Versicherung und Stellplatz.'],
@@ -1957,7 +1958,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);
-const BUILD=202612091030;let updSeen=BUILD,updV='';
+const BUILD=202612091040;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
