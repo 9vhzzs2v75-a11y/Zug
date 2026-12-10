@@ -32,3 +32,18 @@ Performance-Regeln:
 ## Lizenz und Datenquellen
 
 OpenStreetMap-Daten stehen unter der Open Database License (ODbL). Bei Veröffentlichung und Weitergabe müssen die Lizenzbedingungen und die Attribution `© OpenStreetMap contributors` eingehalten werden. Das Höhenmodell muss separat aus einer geeigneten Höhenquelle stammen; OSM ist kein flächendeckendes digitales Geländemodell.
+
+
+## Tests
+
+Mit Node.js 18 oder neuer im Projektverzeichnis ausführen:
+
+```bash
+npm test
+```
+
+Die Tests prüfen Projektion/Feature-Erkennung, Tile-Index, Auswahl sichtbarer Features und Gebäude-LOD.
+
+## Aktueller Integrationsstatus
+
+Der Konverter und der Tile-/LOD-Selektor sind als isolierte Module vorhanden. Sie sind noch nicht mit `buildWorld()` oder `build3D()` verdrahtet. Das ist absichtlich getrennt: Die bestehende Spielwelt nutzt eine routenorientierte lokale Koordinatenbasis und eigene Mesh-Batches. Vor dem Render-Adapter müssen die OSM-Koordinaten eindeutig auf diese Weltbasis abgebildet und gegen bestehende Gleise, Straßen und Stationen getestet werden. Ein ungeprüftes Einhängen würde doppelte Straßen oder massive Geometrie-/Speicherlast riskieren.
