@@ -67,11 +67,14 @@ function convert(input, originLat, originLon) {
     });
   }
 
-  const tiles = Object.create(null);
+  const tiles = Object.create(null), global = [];
   for (const f of features) {
     const [x0, z0, x1, z1] = f.bbox;
     const tx0 = Math.floor(x0 / TILE_SIZE), tz0 = Math.floor(z0 / TILE_SIZE);
     const tx1 = Math.floor(x1 / TILE_SIZE), tz1 = Math.floor(z1 / TILE_SIZE);
+    // Very large ways/polygons go into a small global index instead of
+    // exploding the tile map with thousands of duplicate references.
+    if ((tx1 - tx0 + 1) * (tz1 - tz0 + 1) > 256) { global.push(f.id); continue; }
     // Duplicate only lightweight tile references. Geometry is stored once.
     for (let tx = tx0; tx <= tx1; tx++) for (let tz = tz0; tz <= tz1; tz++) {
       const key = tx + ',' + tz;
@@ -88,6 +91,7 @@ function convert(input, originLat, originLon) {
     tileSize: TILE_SIZE,
     features,
     tiles,
+    global,
     counts: features.reduce((a, f) => (a[f.kind] = (a[f.kind] || 0) + 1, a), {})
   };
 }
