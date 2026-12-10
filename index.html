@@ -1648,7 +1648,9 @@ function frameAt(ss,lat,ps,rl,pt){const q=fr(ss),c=Math.cos(ps),sn=Math.sin(ps),
 const Mx=(F,lx,ly,lz)=>add(add(add(F.p,F.f,lx),F.u,ly),F.r,lz);
 function drawBusAt(bt,ss,lat,ps,rl,pt,o={}){if(BUSES[bt].train){drawTrain(bt,ss,lat,o);return}if(o.wa==null)o.wa=ss/.5;const b=BUSES[bt],F=frameAt(ss,lat,ps+thAt(ss-(b.wb||6)*.75)-thAt(ss),rl,pt);let R=F;if(b.joint){const F2=frameAt(ss-b.joint-4,lat,ps*.4,rl*.6,0),J=Mx(F,-b.joint,0,0);R={f:F2.f,u:F2.u,r:F2.r,p:add(J,F2.f,b.joint)}}return drawBusF(bt,F,R,o)}
 function drawTrain(bt,ss,lat,o={}){const b=BUSES[bt],m=BUSM[bt],rv=o.rev?-1:1,wl=DL.n*.92,n=b.parts.length;
-  b.parts.forEach((p,k)=>{if(o.co===undefined&&!o.dest){}const sf=ss-rv*p.off,sr=sf-rv*p.len,pa=Wp(sf,o.latF?o.latF(sf):lat,0),pb=Wp(sr,o.latF?o.latF(sr):lat,0),f=nrm([pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]]),r=nrm([-f[2],0,f[0]]),u=cross(r,f);trainPart(b,m,p,k,n,p.rev?{f:f.map(q=>-q),u,r:r.map(q=>-q),p:pb}:{f,u,r,p:pa},o.doors,wl,o)})}
+  b.parts.forEach((p,k)=>{if(o.co===undefined&&!o.dest){}const sf=ss-rv*p.off,sr=sf-rv*p.len,pa=Wp(sf,o.latF?o.latF(sf):lat,0),pb=Wp(sr,o.latF?o.latF(sr):lat,0),f=nrm([pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]]),r=nrm([-f[2],0,f[0]]);let u=cross(r,f);
+    const qa=fr(sf-2),qb=fr(sf+2),dth=Math.atan2(Math.sin(qb.th-qa.th),Math.cos(qb.th-qa.th)),curv=dth/4,bank=Math.max(-.12,Math.min(.12,Math.atan((v*v)*curv/9.81))),cr=Math.cos(bank),srn=Math.sin(bank),u2=add(u.map(z=>z*cr),r,srn),r2=add(r.map(z=>z*cr),u,-srn);u=u2;r=r2;
+    trainPart(b,m,p,k,n,p.rev?{f:f.map(q=>-q),u,r:r.map(q=>-q),p:pb}:{f,u,r,p:pa},o.doors,wl,o)})}
 const TDEST={rb91:'RB 91 Ravensburg',rb93:'RB 93 Friedrichshafen',ire:'IRE Ulm Hbf'};
 function trainDec(b,p,k,F,o){if(p.t==='loco'||b.cargo)return;const L=p.len,yc=p.t[0]==='d'?4.15:p.t==='rs'?.95+2.32:.95+.62+.2,xc=-L*.5,out=[];
   if(o.co){const tex=TP.decal(o.co,PAL[o.cc]||PAL[0]),w=Math.min(5,L*.3),h=.3;for(const zs of[-1,1]){const P=(a,bv)=>Mx(F,xc+a*w/2*zs,yc+bv*h/2,zs*1.465);for(const[q,u,vv]of[[P(-1,-1),0,1],[P(1,-1),1,1],[P(1,1),1,0],[P(-1,-1),0,1],[P(1,1),1,0],[P(-1,1),0,0]])out.push(q[0],q[1],q[2],u,vv)}DEC.push([tex,new Float32Array(out)])}
