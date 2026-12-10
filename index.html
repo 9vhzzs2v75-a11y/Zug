@@ -26,7 +26,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.9.5 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.9.6 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -77,7 +77,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .stk canvas{width:84px;height:30px}.stk .pr{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.25;white-space:nowrap}.up{color:#5be08f}.dn2{color:#ff8a7f}
 .stk .hold{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}.stk .hold span{margin-right:auto}.stk .hold button{min-height:38px;padding:4px 11px;border-radius:9px;border:2px solid var(--line);background:transparent;font-size:13px;font-weight:600}.stk .hold button:disabled{opacity:.4}
 .rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.25}.rk>b{font:700 19px/1 "Barlow Condensed",sans-serif;text-align:center}.rk.me{background:rgba(246,199,0,.12);border-radius:8px}.rk .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rk small{display:block;color:var(--mute);font-size:12px}
-#mapC{width:100%;height:auto;aspect-ratio:900/620;display:block;border-radius:12px;background:#163128;margin:4px 0 6px;touch-action:pan-y;cursor:grab}#mapC.zoomed{touch-action:none}
+#mapC{width:100%;height:auto;aspect-ratio:900/620;display:block;border-radius:12px;background:#f6f7f4;margin:4px 0 6px;touch-action:pan-y;cursor:grab}#mapC.zoomed{touch-action:none}
 .mode{display:flex;gap:8px;margin:8px 0 6px}.mode button{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--line);background:#0d1d19;font:700 20px/1 "Barlow Condensed",sans-serif}.mode button[aria-pressed=true]{border-color:var(--yel);background:#1d3a32;color:var(--yel)}
 .mapw{position:relative}.mapb{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:6px}.mapb button{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);background:rgba(13,29,25,.9);font:700 22px/1 Barlow,sans-serif}
 #mapInfo{min-height:2.6em}
@@ -2041,72 +2041,56 @@ const OTHER={'Bad Waldsee':[47.920,9.754],'Leutkirch':[47.826,10.021],'Isny':[47
 const LAKE=[[47.79,9.10],[47.74,9.22],[47.70,9.27],[47.665,9.40],[47.652,9.48],[47.61,9.53],[47.593,9.60],[47.552,9.66],[47.545,9.69],[47.51,9.73],[47.49,9.76],[47.44,9.70],[47.46,9.55],[47.53,9.42],[47.58,9.35],[47.63,9.26],[47.68,9.16],[47.74,9.08]];
 const MW=900,MH=620,mapV={k:1,x:0,y:0},prj0=g=>[(g[1]-9.37)/.53*MW,(47.868-g[0])/.255*MH],prj=g=>{const p=prj0(g);return[p[0]*mapV.k+mapV.x,p[1]*mapV.k+mapV.y]},ROFF={b30:7,rb91:9,rb93:8,ire:-17};
 const mapC=$('mapC'),mapX=mapC.getContext('2d');
-let PARO={};
-const ROADS=[['B30',[[47.92,9.754],[47.843,9.66],[47.829,9.65],[47.808,9.643],[47.782,9.612],[47.76,9.597],[47.70,9.561],[47.655,9.479]]],['B31',[[47.851,9.01],[47.766,9.161],[47.734,9.251],[47.706,9.441],[47.664,9.443],[47.655,9.479],[47.627,9.545],[47.594,9.596],[47.546,9.684]]],['B32',[[47.782,9.612],[47.744,9.659],[47.712,9.689],[47.698,9.759],[47.686,9.833]]],['A96',[[47.546,9.684],[47.616,9.781],[47.686,9.833],[47.789,9.884],[47.826,10.021]]],['B467',[[47.655,9.479],[47.67,9.588],[47.682,9.645],[47.686,9.833]]]];
-const FOREST=[[47.80,9.735,34],[47.865,9.70,22],[47.745,9.40,16],[47.635,9.71,20],[47.90,9.60,26],[47.75,9.545,12],[47.835,9.53,18]];
-const REGION=[['SCHWEIZ',47.53,9.33],['ÖSTERREICH',47.475,9.80],['BAYERN',47.63,9.93],['THURGAU',47.57,9.18]];
+let PARO={},SCH={};
+const MGR=12;
+const sn0=n=>{if(SCH[n])return SCH[n];const p=prj0(GEO[n]);return SCH[n]=[Math.round(p[0]/MGR)*MGR,Math.round(p[1]/MGR)*MGR]};
+const mtr=p=>[p[0]*mapV.k+mapV.x,p[1]*mapV.k+mapV.y];
+const stP=n=>mtr(sn0(n));
+function octi(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],ax=Math.abs(dx),ay=Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy);if(ax<1||ay<1||Math.abs(ax-ay)<1)return[a,b];
+  if(ax>ay){const h=(ax-ay)/2;const c1=[a[0]+sx*h,a[1]],c2=[c1[0]+sx*ay,c1[1]+sy*ay];return[a,c1,c2,b]}const h=(ay-ax)/2;const c1=[a[0],a[1]+sy*h],c2=[c1[0]+sx*ax,c1[1]+sy*ax];return[a,c1,c2,b]}
+function segPath(n1,n2){const a=sn0(n1),b=sn0(n2);if(n1<n2)return octi(a,b);return octi(b,a).reverse()}
 function parCalc(RL){PARO={};const seg={},kk=(a,b)=>a<b?a+'|'+b:b+'|'+a;RL.forEach(r=>{for(let k=0;k<r.MAP.length-1;k++){const key=kk(r.MAP[k],r.MAP[k+1]);(seg[key]=seg[key]||[]).push(r)}});
   for(const key in seg)seg[key].sort((a,b)=>(!!a.rail-!!b.rail)||ROUTES.indexOf(a)-ROUTES.indexOf(b));
-  RL.forEach(r=>{const O=[];for(let k=0;k<r.MAP.length-1;k++){const a=r.MAP[k],b=r.MAP[k+1],L=seg[kk(a,b)],n=L.length,i=L.indexOf(r);let o=(i-(n-1)/2)*8;if(!(a<b))o=-o;O.push(o)}PARO[r.id]=O})}
-const rtPts=r=>{const P=r.MAP.map(n=>prj(GEO[n])),O=PARO[r.id];if(!O||!O.some(Boolean))return P;const N=[];for(let k=0;k<P.length-1;k++){const dx=P[k+1][0]-P[k][0],dy=P[k+1][1]-P[k][1],l=Math.hypot(dx,dy)||1;N.push([-dy/l*O[k],dx/l*O[k]])}
-  return P.map((p,k)=>{const a=N[Math.max(0,k-1)],b=N[Math.min(N.length-1,k)];if(k===0)return[p[0]+b[0],p[1]+b[1]];if(k===P.length-1)return[p[0]+a[0],p[1]+a[1]];return[p[0]+(a[0]+b[0])/2,p[1]+(a[1]+b[1])/2]})};
+  RL.forEach(r=>{const O=[];for(let k=0;k<r.MAP.length-1;k++){const a=r.MAP[k],b=r.MAP[k+1],L=seg[kk(a,b)],n=L.length,i=L.indexOf(r);let o=(i-(n-1)/2)*7;if(!(a<b))o=-o;O.push(o)}PARO[r.id]=O})}
+const rtPts=r=>{const pts=[],off=[],O=PARO[r.id]||[];for(let k=0;k<r.MAP.length-1;k++){const P=segPath(r.MAP[k],r.MAP[k+1]).map(mtr);for(let j=k?1:0;j<P.length;j++)pts.push(P[j]);for(let j=0;j<P.length-1;j++)off.push(O[k]||0)}
+  if(!off.some(Boolean))return pts;const N=[];for(let k=0;k<pts.length-1;k++){const dx=pts[k+1][0]-pts[k][0],dy=pts[k+1][1]-pts[k][1],l=Math.hypot(dx,dy)||1;N.push([-dy/l,dx/l,off[k]])}
+  return pts.map((p,k)=>{const a=N[Math.max(0,k-1)],b=N[Math.min(N.length-1,k)];if(k===0)return[p[0]+b[0]*b[2],p[1]+b[1]*b[2]];if(k===pts.length-1)return[p[0]+a[0]*a[2],p[1]+a[1]*a[2]];
+    let mx=a[0]+b[0],my=a[1]+b[1];const ml=Math.hypot(mx,my);if(ml<.2)return[p[0]+b[0]*b[2],p[1]+b[1]*b[2]];mx/=ml;my/=ml;const o=(a[2]+b[2])/2,cs=Math.max(.5,mx*b[0]+my*b[1]);return[p[0]+mx*o/cs,p[1]+my*o/cs]})};
 const mapVis=()=>ROUTES.filter(r=>(!r.drive||DLC_ON())&&(!r.ev||EV_OPEN()));
 function rtStat(r){const own=!r.lic||(firm&&firm.lic[r.id]);if(own)return{own:1,t:r.lic?'Konzession gekauft':'kostenlos'};if(firm&&rLv(r)>LVL())return{lv:rLv(r),t:'ab Level '+rLv(r)};return{price:r.lic,t:'Konzession '+eur(r.lic)}}
-function drawLineMap(){const RL=mapVis().filter(r=>!!r.rail===!!RT.rail);parCalc(RL);const c=mapX,K=mapV.k,occ=[];c.clearRect(0,0,MW,MH);c.save();
-  occ.push([MW-100,0,100,300],[180,0,MW-380,32]);const hit=(x,y,w,h)=>x<4||y<4||x+w>MW-4||y+h>MH-4||occ.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]),take=(x,y,w,h)=>occ.push([x,y,w,h]);
-  // Land
-  let g=c.createLinearGradient(0,0,MW,MH);g.addColorStop(0,'#21503f');g.addColorStop(1,'#173a2e');c.fillStyle=g;c.fillRect(0,0,MW,MH);
-  if(0)for(let k=0;k<22;k++){const p=prj([47.6+((k*37)%29)/100,9.3+((k*53)%71)/100]);c.beginPath();c.arc(p[0],p[1],(30+(k*31)%40)*K,0,7);c.fill()}c.globalAlpha=1;
-  // Wälder
-  if(0)for(const f of FOREST){const p=prj([f[0],f[1]]),rx=f[2]*K*1.5,ry=f[2]*K,T=[];for(let t=0;t<34;t++){const a=t*2.399,d=Math.sqrt((t+.5)/34);T.push([p[0]+Math.cos(a)*rx*d,p[1]+Math.sin(a)*ry*d,(4.5+(t*7%4))*Math.max(.7,Math.min(1.6,K))])}T.sort((u,v)=>u[1]-v[1]);for(const[x,y,r]of T){c.fillStyle='rgba(10,36,26,.55)';c.beginPath();c.arc(x+1.5,y+2,r,0,7);c.fill();c.fillStyle='#1f5a40';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='rgba(90,150,110,.35)';c.beginPath();c.arc(x-r*.3,y-r*.35,r*.45,0,7);c.fill()}}
-  // See
-  c.beginPath();LAKE.forEach((q,k)=>{const p=prj(q);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();{const a=prj([47.75,9.2]),b=prj([47.5,9.7]);const lg=c.createLinearGradient(a[0],a[1],b[0],b[1]);lg.addColorStop(0,'#3a86ad');lg.addColorStop(1,'#245f86');c.fillStyle=lg}c.fill();c.strokeStyle='rgba(190,232,248,.6)';c.lineWidth=2.5;c.stroke();
-  c.save();c.clip();c.strokeStyle='rgba(220,244,252,.22)';c.lineWidth=1.6;for(let k=0;k<26;k++){const p=prj([47.47+((k*13)%30)/100,9.12+((k*29)%62)/100]);c.beginPath();c.moveTo(p[0]-9*K,p[1]);c.quadraticCurveTo(p[0],p[1]-4*K,p[0]+9*K,p[1]);c.stroke()}c.restore();
-  c.textAlign='center';c.font=`italic 600 ${Math.round(24+4*Math.min(1,K))}px Barlow,sans-serif`;c.fillStyle='rgba(214,238,248,.9)';{const p=prj([47.6,9.43]);c.fillText('Bodensee',p[0],p[1]);take(p[0]-60,p[1]-24,120,30)}
-  if(0)for(const[n,la,lo]of REGION){const p=prj([la,lo]);c.fillText(n,p[0],p[1])}
-  // Straßen
-  const SHL=[];c.lineCap='round';c.lineJoin='round';if(0)for(const[nm,pts]of ROADS){c.beginPath();pts.forEach((q,k)=>{const p=prj(q);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.strokeStyle='rgba(8,18,14,.45)';c.lineWidth=6;c.stroke();c.strokeStyle=nm[0]==='A'?'rgba(140,175,230,.6)':'rgba(236,226,186,.38)';c.lineWidth=2.6;c.stroke();
-    SHL.push([nm,pts])}
-  // Linien
-  const act=r=>!!r.rail===!!RT.rail,sel=ROUTES[ri],ord=[...RL].sort((a,b)=>(act(a)-act(b))||((a===sel)-(b===sel)));
-  for(const r of ord){const P=rtPts(r),st=rtStat(r),on=act(r),isS=r===sel;c.globalAlpha=on?(isS?1:.75):.2;c.setLineDash([]);const path=()=>{c.beginPath();P.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))};path();
-    if(isS){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=22;c.stroke();c.strokeStyle='#fff';c.lineWidth=12;c.stroke()}else{c.strokeStyle='rgba(6,14,11,.7)';c.lineWidth=10;c.stroke()}
-    c.setLineDash(st.own?[]:[12,8]);c.strokeStyle=r.col;c.lineWidth=isS?7.5:6;c.stroke();if(r.rail){c.setLineDash([6,8]);c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.8;c.stroke()}c.setLineDash([]);c.globalAlpha=1}
-  // Haltestellen
-  const SN={};RL.forEach(r=>r.MAP.forEach(n=>{if(n.endsWith('~'))return;(SN[n]=SN[n]||[]).push(r)}));
-  const hubN=n=>n==='Ravensburg'||n==='Friedrichshafen',dots=[];
-  for(const n in SN){const p=prj(GEO[n]),rs=SN[n],na=rs.filter(act).length,on=na>0,hub=hubN(n),inS=sel&&sel.MAP.includes(n);c.globalAlpha=on?1:.35;
-    if(hub||na>1){const w=hub?26:18,h=hub?16:13;c.fillStyle='#fff';c.strokeStyle='#0f1f1a';c.lineWidth=3;c.beginPath();c.roundRect?c.roundRect(p[0]-w/2,p[1]-h/2,w,h,h/2):c.rect(p[0]-w/2,p[1]-h/2,w,h);c.fill();c.stroke();take(p[0]-w/2-2,p[1]-h/2-2,w+4,h+4)}
-    else{c.fillStyle='#fff';c.strokeStyle=(rs.find(act)||rs[0]).col;c.lineWidth=3.2;c.beginPath();c.arc(p[0],p[1],inS?7:5.5,0,7);c.fill();c.stroke();take(p[0]-8,p[1]-8,16,16)}
-    c.globalAlpha=1;dots.push({n,p,hub,na,inS,on})}
-  const LO={'Weißenau':[0,24],'Oberzell':[34,6],'Tannau':[0,24],'Manzell':[4,-14],'Friedrichshafen':[70,30],'Obereisenbach':[-34,-12],'Weingarten':[-62,6],'Unterankenreute':[24,-12],'Fischbach':[-30,-14],'Schlier':[18,-12],'Baienfurt':[48,6],'Flughafen':[0,24],'Kluftern':[0,24],'Markdorf':[10,-14]};
-  const lab=(d,force)=>{const txt=d.n+(d.hub?' · ZOB':'');c.font=(d.hub?'700 20px':d.inS?'700 17px':'600 16px')+' Barlow,sans-serif';const w=c.measureText(txt).width,h=18,cs=[];if(LO[d.n])cs.push(LO[d.n]);cs.push([0,-14],[0,26],[w/2+14,6],[-w/2-14,6],[w/2+8,-12],[-w/2-8,-12],[w/2+8,24],[-w/2-8,24],[0,-30],[0,42]);let put=null;
-    for(const o of cs){const x=d.p[0]+o[0],y=d.p[1]+o[1];if(!hit(x-w/2-2,y-h+2,w+4,h+2)){put=[x,y];break}}
-    if(!put){if(!force)return;put=[d.p[0],d.p[1]-14]}take(put[0]-w/2-2,put[1]-h+2,w+4,h+2);c.globalAlpha=d.on?1:.45;c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(12,26,22,.9)';c.strokeText(txt,put[0],put[1]);c.fillStyle=d.inS?'#ffffff':'#e6efe9';c.fillText(txt,put[0],put[1]);c.globalAlpha=1};
+function drawLineMap(){const ALL=mapVis(),act=r=>!!r.rail===!!RT.rail,RL=ALL.filter(act),OTH=ALL.filter(r=>!act(r));parCalc(RL);const c=mapX,K=mapV.k,occ=[];c.clearRect(0,0,MW,MH);c.save();
+  occ.push([MW-100,0,100,300],[180,0,MW-380,30]);const hit=(x,y,w,h)=>x<4||y<4||x+w>MW-4||y+h>MH-4||occ.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]),take=(x,y,w,h)=>occ.push([x,y,w,h]);
+  c.fillStyle='#f6f7f4';c.fillRect(0,0,MW,MH);
+  c.beginPath();LAKE.forEach((q,k)=>{const p=prj(q);k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.closePath();c.fillStyle='#d6eaf5';c.fill();c.strokeStyle='#9cc8e2';c.lineWidth=2;c.stroke();
+  c.textAlign='center';c.font='italic 600 24px Barlow,sans-serif';c.fillStyle='#6aa6c9';{const p=prj([47.6,9.43]);c.fillText('Bodensee',p[0],p[1]);take(p[0]-56,p[1]-22,112,28)}
+  c.font='italic 600 19px Barlow,sans-serif';c.fillStyle='#a3a9a6';for(const[n,la,lo]of[['Landkreis Ravensburg',47.835,9.80],['Bodenseekreis',47.735,9.44],['Allgäu',47.70,9.92]]){const p=prj([la,lo]);c.fillText(n,p[0],p[1])}
+  c.lineCap='round';c.lineJoin='round';
+  for(const r of OTH){const P=r.MAP.slice(1).reduce((acc,n,k)=>acc.concat(segPath(r.MAP[k],n).map(mtr).slice(1)),[stP(r.MAP[0])]);c.beginPath();P.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle='#dcdfe2';c.lineWidth=5;c.stroke()}
+  const sel=ROUTES[ri],ord=[...RL].sort((a,b)=>(a===sel)-(b===sel));
+  for(const r of ord){const P=rtPts(r),st=rtStat(r),isS=r===sel;c.beginPath();P.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));
+    if(isS){c.globalAlpha=.22;c.strokeStyle=r.col;c.lineWidth=20;c.stroke();c.globalAlpha=1}
+    c.strokeStyle='#ffffff';c.lineWidth=isS?10:8.5;c.stroke();c.setLineDash(st.own?[]:[10,6]);c.strokeStyle=r.col;c.lineWidth=isS?6.5:5;c.stroke();if(r.rail){c.setLineDash([5,7]);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.stroke()}c.setLineDash([])}
+  const SN={};RL.forEach(r=>r.MAP.forEach(n=>{if(n.endsWith('~'))return;(SN[n]=SN[n]||[]).push(r)}));const hubN=n=>n==='Ravensburg'||n==='Friedrichshafen',dots=[];
+  for(const n in SN){const p=stP(n),rs=SN[n],hub=hubN(n),inS=sel&&sel.MAP.includes(n),nr=new Set(rs).size;
+    if(hub||nr>1){const w=Math.max(16,(nr-1)*7+14),h=hub?18:14;c.fillStyle='#fff';c.strokeStyle='#2b3438';c.lineWidth=2.4;c.beginPath();c.roundRect?c.roundRect(p[0]-w/2,p[1]-h/2,w,h,h/2):c.rect(p[0]-w/2,p[1]-h/2,w,h);c.fill();c.stroke();take(p[0]-w/2-2,p[1]-h/2-2,w+4,h+4)}
+    else{c.fillStyle='#fff';c.strokeStyle=rs[0].col;c.lineWidth=2.6;c.beginPath();c.arc(p[0],p[1],inS?6:4.6,0,7);c.fill();c.stroke();take(p[0]-7,p[1]-7,14,14)}dots.push({n,p,hub,na:nr,inS})}
+  const lab=(d,force)=>{const txt=d.n;c.font=(d.hub?'700 19px':d.inS?'700 16px':'600 15px')+' Barlow,sans-serif';const w=c.measureText(txt).width,h=17,cs=[[w/2+12,5],[-w/2-12,5],[0,-13],[0,24],[w/2+8,-10],[-w/2-8,-10],[w/2+8,20],[-w/2-8,20]];let put=null;
+    for(const o of cs){const x=d.p[0]+o[0],y=d.p[1]+o[1];if(!hit(x-w/2-2,y-h+2,w+4,h+2)){put=[x,y];break}}if(!put){if(!force)return;put=[d.p[0]+w/2+12,d.p[1]+5]}
+    take(put[0]-w/2-2,put[1]-h+2,w+4,h+2);c.textAlign='center';c.lineWidth=4;c.strokeStyle='rgba(246,247,244,.95)';c.strokeText(txt,put[0],put[1]);c.fillStyle=d.hub?'#111':d.inS?'#1b2a30':'#3a4549';c.fillText(txt,put[0],put[1])};
   for(const d of dots)if(d.hub)lab(d,true);
-  // Linien-Schilder
-  const PREF={land:3,b30:4,l1:0,l30:0,tt:1,l4:0,rb91:1,rb93:1,ire:1};
-  const bOrd=RL.filter(act).sort((a,b)=>(b===sel)-(a===sel));
-  for(const r of bOrd){const P=rtPts(r),st=rtStat(r),lb=r.ev?'Event':r.n.split(' · ')[0].replace('Linie ','').replace('Schnellbus ',''),isS=r===sel;c.font=`700 ${isS?20:17}px "Barlow Condensed",sans-serif`;const w=Math.max(30,c.measureText(lb).width+16+(st.own?0:18)),sub='';c.font='600 14px Barlow,sans-serif';const w2=sub?c.measureText(sub).width+28:0,W=Math.max(w,w2),H=sub?50:28;
-    const cand=[];const pk=PREF[r.id];if(pk!=null&&pk<P.length-1)cand.push([pk,.5]);for(let k=0;k<P.length-1;k++)for(const t of[.5,.3,.7,.15,.85])cand.push([k,t]);let m=null;
-    for(const strict of[2,1,0]){for(const[k,t]of cand){const a=P[k],b=P[k+1],x0=a[0]+(b[0]-a[0])*t,y0=a[1]+(b[1]-a[1])*t;if(strict===2&&Math.hypot(b[0]-a[0],b[1]-a[1])<W*.6)continue;for(const[ox,oy]of strict?[[0,0]]:[[W/2+10,0],[-W/2-10,0],[0,-H-4],[0,H+4]]){const x=x0+ox,y=y0+oy;if(!hit(x-W/2,y-14,W,H)){m=[x,y];break}}if(m)break}if(m)break}
-    if(!m){if(!isS)continue;const k=Math.floor((P.length-1)/2);m=[(P[k][0]+P[k+1][0])/2,(P[k][1]+P[k+1][1])/2]}
-    if(m[1]<34){m[1]=46}take(m[0]-W/2-3,m[1]-17,W+6,H+6);
-    c.textAlign='center';c.font=`700 ${isS?20:17}px "Barlow Condensed",sans-serif`;c.fillStyle=r.col;c.strokeStyle=isS?'#fff':'#0f1f1a';c.lineWidth=isS?3.5:2.5;c.beginPath();c.roundRect?c.roundRect(m[0]-w/2,m[1]-14,w,28,8):c.rect(m[0]-w/2,m[1]-14,w,28);c.fill();c.stroke();c.fillStyle=['#f6c700','#73d700','#f2c14e'].includes(r.col)?'#14231f':'#fff';c.fillText(lb,m[0]+(st.own?0:9),m[1]+(isS?7:6));if(!st.own)cIc(c,'lock',m[0]-w/2+13,m[1],13,c.fillStyle);
-    if(sub){c.font='600 14px Barlow,sans-serif';c.fillStyle='rgba(12,26,22,.94)';c.beginPath();c.roundRect?c.roundRect(m[0]-w2/2,m[1]+16,w2,22,6):c.rect(m[0]-w2/2,m[1]+16,w2,22);c.fill();c.fillStyle=st.lv?'#9fd0ff':'#f6c700';c.fillText(sub,m[0]+8,m[1]+32);cIc(c,'lock',m[0]-c.measureText(sub).width/2-4,m[1]+27,13,c.fillStyle)}}
-  // Ortsnamen
-  dots.sort((a,b)=>(b.inS-a.inS)||(b.na-a.na));for(const d of dots)if(!d.hub&&(d.inS||K>=1.6||(d.na>1&&K>=1.2)))lab(d,d.inS);
-  for(const[nm,pts]of SHL){c.font='700 13px Barlow,sans-serif';const w=c.measureText(nm).width+10;for(const fr2 of[.5,.35,.65,.2,.8]){const i0=Math.floor((pts.length-1)*fr2),q0=prj(pts[i0]),q1=prj(pts[Math.min(pts.length-1,i0+1)]),m=[(q0[0]+q1[0])/2,(q0[1]+q1[1])/2];if(hit(m[0]-w/2-2,m[1]-11,w+4,22))continue;take(m[0]-w/2-2,m[1]-11,w+4,22);c.fillStyle=nm[0]==='A'?'#2f5fb3':'#e9c33a';c.beginPath();c.roundRect?c.roundRect(m[0]-w/2,m[1]-9,w,18,4):c.rect(m[0]-w/2,m[1]-9,w,18);c.fill();c.fillStyle=nm[0]==='A'?'#fff':'#1d1d1d';c.textAlign='center';c.fillText(nm,m[0],m[1]+5);break}}
-  c.font='14px Barlow,sans-serif';if(K>=1.8)for(const n in OTHER){const p=prj(OTHER[n]),w=c.measureText(n).width;if(hit(p[0]-w/2-2,p[1]-24,w+4,26))continue;take(p[0]-w/2-2,p[1]-24,w+4,26);c.fillStyle='#86a497';c.beginPath();c.arc(p[0],p[1],3.5,0,7);c.fill();c.textAlign='center';c.fillText(n,p[0],p[1]-8)}
-  // Ulm-Hinweis
-  {const r=RL.find(q=>q.MAP.includes('Ulm'));if(r){const p=prj(GEO['Aulendorf']);if(p[1]<40){c.font='600 15px Barlow,sans-serif';const tt='↑ Aulendorf · Biberach · Laupheim · Ulm',tw=c.measureText(tt).width+16,x=Math.max(8,Math.min(MW-tw-8,p[0]-tw/2));c.fillStyle='rgba(12,26,22,.9)';c.fillRect(x,6,tw,22);c.fillStyle='#fff';c.textAlign='center';c.fillText(tt,x+tw/2,22)}}}
-  // Legende + Maßstab
-  if(0){c.textAlign='left';c.font='600 14px Barlow,sans-serif';const items=[['bus','Bus'],['rail','Zug'],['lock','Gesperrt']],bw=262,bx=10,by=MH-38;c.fillStyle='rgba(10,22,18,.82)';c.beginPath();c.roundRect?c.roundRect(bx,by,bw,28,8):c.rect(bx,by,bw,28);c.fill();let x=bx+10;for(const[k,t]of items){c.lineCap='butt';c.setLineDash(k==='lock'?[7,5]:[]);c.strokeStyle=k==='rail'?'#2a7fc1':k==='lock'?'#9fb0bb':'#e03a2f';c.lineWidth=5;c.beginPath();c.moveTo(x,by+14);c.lineTo(x+26,by+14);c.stroke();if(k==='rail'){c.setLineDash([4,5]);c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke()}c.setLineDash([]);c.fillStyle='#e6efe9';c.fillText(t,x+32,by+19);x+=32+c.measureText(t).width+18}c.lineCap='round';
-    const pxkm=MW/.53/75*K,opts=[1,2,5,10,20];let km=opts.find(v=>v*pxkm>=70)||20;const L=km*pxkm,sx=MW-L-22,sy=MH-20;c.fillStyle='rgba(10,22,18,.82)';c.beginPath();c.roundRect?c.roundRect(sx-10,sy-22,L+22,32,8):c.rect(sx-10,sy-22,L+22,32);c.fill();c.strokeStyle='#e6efe9';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy-4);c.lineTo(sx,sy);c.lineTo(sx+L,sy);c.lineTo(sx+L,sy-4);c.stroke();c.fillStyle='#e6efe9';c.textAlign='center';c.font='600 13px Barlow,sans-serif';c.fillText(km+' km',sx+L/2,sy-7);
-    c.font='700 15px Barlow,sans-serif';c.fillText('N',MW-28,MH-64);c.beginPath();c.moveTo(MW-28,MH-92);c.lineTo(MW-21,MH-78);c.lineTo(MW-35,MH-78);c.closePath();c.fill()}
-  // Personal
-  if(firm&&firm.staff.length){const now=Date.now();c.textAlign='center';firm.staff.forEach((d,k)=>{const r=ROUTES.find(q=>q.id===d.rt);if(!r||!rtOK(r)||(!r.rail&&!d.veh))return;const P=rtPts(r);let u=((now-firm.stT)/SH_MS+k*.37)%1;u=u<.5?u*2:2-u*2;const L=[0];for(let j=1;j<P.length;j++)L.push(L[j-1]+Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));const tl=u*L[L.length-1];let j=1;while(j<P.length-1&&L[j]<tl)j++;const f=(tl-L[j-1])/((L[j]-L[j-1])||1),x=P[j-1][0]+(P[j][0]-P[j-1][0])*f,y=P[j-1][1]+(P[j][1]-P[j-1][1])*f;
-    c.fillStyle=PAL[firm.col]||PAL[0];c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(x,y,11,0,7);c.fill();c.stroke();cIc(c,r.rail?'train':'bus',x,y,15,'#fff');})}
+  const bOrd=[...RL].sort((a,b)=>(b===sel)-(a===sel));
+  for(const r of bOrd){const st=rtStat(r),lb=r.ev?'Event':r.n.split(' · ')[0].replace('Linie ','').replace('Schnellbus ',''),isS=r===sel;c.font=`700 ${isS?18:16}px "Barlow Condensed",sans-serif`;const w=Math.max(28,c.measureText(lb).width+14+(st.own?0:17)),H=24;
+    const P=rtPts(r);let m=null;const tries=[];
+    for(const[e,nx]of[[P[P.length-1],P[P.length-2]],[P[0],P[1]]]){const dx=e[0]-nx[0],dy=e[1]-nx[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;for(const d of[w/2+14,w/2+30])tries.push([e[0]+ux*d,e[1]+uy*d]);tries.push([e[0]+uy*H,e[1]-ux*H],[e[0]-uy*H,e[1]+ux*H])}
+    for(const[x,y]of tries){if(!hit(x-w/2,y-H/2,w,H)){m=[x,y];break}}
+    if(!m){for(let k=1;k<P.length-1&&!m;k++){const x=(P[k][0]+P[k+1][0])/2,y=(P[k][1]+P[k+1][1])/2;if(!hit(x-w/2,y-H/2,w,H))m=[x,y]}}if(!m)continue;take(m[0]-w/2-2,m[1]-H/2-2,w+4,H+4);
+    c.fillStyle=r.col;c.beginPath();c.roundRect?c.roundRect(m[0]-w/2,m[1]-H/2,w,H,7):c.rect(m[0]-w/2,m[1]-H/2,w,H);c.fill();if(isS){c.strokeStyle='#1b2a30';c.lineWidth=2.5;c.stroke()}
+    const fg=['#f6c700','#73d700','#f2c14e'].includes(r.col)?'#14231f':'#fff';c.fillStyle=fg;c.textAlign='center';c.fillText(lb,m[0]+(st.own?0:8),m[1]+6);if(!st.own)cIc(c,'lock',m[0]-w/2+12,m[1],12,fg)}
+  dots.sort((a,b)=>(b.inS-a.inS)||(b.na-a.na));for(const d of dots)if(!d.hub)lab(d,d.inS);
+  if(K>=1.6){c.font='14px Barlow,sans-serif';for(const n in OTHER){const p=prj(OTHER[n]),w=c.measureText(n).width;if(hit(p[0]-w/2-2,p[1]-24,w+4,26))continue;take(p[0]-w/2-2,p[1]-24,w+4,26);c.fillStyle='#b5bbb8';c.beginPath();c.arc(p[0],p[1],3,0,7);c.fill();c.fillStyle='#8f9894';c.textAlign='center';c.fillText(n,p[0],p[1]-8)}}
+  {const r=RL.find(q=>q.MAP.includes('Ulm'));if(r){const p=stP('Aulendorf');if(p[1]<40){c.font='600 15px Barlow,sans-serif';const tt='↑ Aulendorf · Biberach · Laupheim · Ulm',tw=c.measureText(tt).width+16,x=Math.max(8,Math.min(MW-tw-8,p[0]-tw/2));c.fillStyle='#2b3438';c.fillRect(x,6,tw,22);c.fillStyle='#fff';c.textAlign='center';c.fillText(tt,x+tw/2,22)}}}
+  if(firm&&firm.staff.length){const now=Date.now();firm.staff.forEach((d,k)=>{const r=ROUTES.find(q=>q.id===d.rt);if(!r||!rtOK(r)||(!r.rail&&!d.veh)||!act(r))return;const P=rtPts(r);let u=((now-firm.stT)/SH_MS+k*.37)%1;u=u<.5?u*2:2-u*2;const L=[0];for(let j=1;j<P.length;j++)L.push(L[j-1]+Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));const tl=u*L[L.length-1];let j=1;while(j<P.length-1&&L[j]<tl)j++;const f=(tl-L[j-1])/((L[j]-L[j-1])||1),x=P[j-1][0]+(P[j][0]-P[j-1][0])*f,y=P[j-1][1]+(P[j][1]-P[j-1][1])*f;
+    c.fillStyle=PAL[firm.col]||PAL[0];c.strokeStyle='#fff';c.lineWidth=2.5;c.beginPath();c.arc(x,y,10,0,7);c.fill();c.stroke();cIc(c,r.rail?'train':'bus',x,y,13,'#fff')})}
   c.restore();
   const mi=$('mapInfo');if(mi&&sel&&mi.dataset.ri!==String(ri)){mi.dataset.ri=String(ri);const st=rtStat(sel),km=((sel.STOPS[sel.STOPS.length-1].s||0)/1000).toFixed(1).replace('.',',');mi.textContent=`${sel.n} · ${sel.STOPS.length} Halte · ${km} km · ${st.t}`}}
 setInterval(()=>{if(firm&&firm.staff.length&&st==='menu'&&!$('menu').hidden&&!document.hidden)drawLineMap()},1000);
@@ -2120,7 +2104,7 @@ mapC.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=mXY(e);mapZoom(M
 mapC.addEventListener('pointerdown',e=>{mPt.set(e.pointerId,mXY(e));mDrag=false;if(mPt.size===2){const[a,b]=[...mPt.values()];mPinch=Math.hypot(a[0]-b[0],a[1]-b[1])}try{mapC.setPointerCapture(e.pointerId)}catch(_){}});
 mapC.addEventListener('pointermove',e=>{if(!mPt.has(e.pointerId))return;const o=mPt.get(e.pointerId),p=mXY(e);if(mPt.size===1){const dx=p[0]-o[0],dy=p[1]-o[1];if(!mDrag&&Math.hypot(dx,dy)>7)mDrag=true;if(mDrag){mapV.x+=dx;mapV.y+=dy;mapClamp();drawLineMap();mPt.set(e.pointerId,p)}}else{mPt.set(e.pointerId,p);const[a,b]=[...mPt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(mPinch)mapZoom(d/mPinch,(a[0]+b[0])/2,(a[1]+b[1])/2);mPinch=d;mDrag=true}});
 for(const ev of['pointerup','pointercancel'])mapC.addEventListener(ev,e=>{const had=mPt.has(e.pointerId),p=mXY(e);mPt.delete(e.pointerId);if(mPt.size<2)mPinch=0;if(ev==='pointerup'&&had&&!mDrag&&!mPt.size)mapTap(p[0],p[1])});
-function mapTap(x,y){let tn=null,td=18;const seen=new Set(),VR=mapVis();for(const r of VR)for(const n of r.MAP){if(n.endsWith('~')||seen.has(n))continue;seen.add(n);const p=prj(GEO[n]),d=Math.hypot(p[0]-x,p[1]-y);if(d<td){td=d;tn=n}}
+function mapTap(x,y){let tn=null,td=18;const seen=new Set(),VR=mapVis();for(const r of VR)for(const n of r.MAP){if(n.endsWith('~')||seen.has(n))continue;seen.add(n);const p=stP(n),d=Math.hypot(p[0]-x,p[1]-y);if(d<td){td=d;tn=n}}
   if(tn){const bus=ROUTES.filter(r=>!r.rail&&r.MAP.includes(tn)).map(r=>r.n.split(' · ')[0]),rail=ROUTES.filter(r=>r.rail&&r.MAP.includes(tn)).map(r=>r.n.split(' · ')[0]);$('mapInfo').textContent=`${tn}${tn==='Ravensburg'||tn==='Friedrichshafen'?' (ZOB und Bahnhof)':''}: `+(bus.length?'Bus '+bus.join(', '):'')+(bus.length&&rail.length?' · ':'')+(rail.length?'Zug '+rail.join(', '):'');return}
   let bi=-1,bd=40;ROUTES.forEach((r,i)=>{if(!VR.includes(r))return;const P=rtPts(r);for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],dx=b[0]-a[0],dy=b[1]-a[1],u=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*u-x,a[1]+dy*u-y);if(d<bd){bd=d;bi=i}}});
   if(bi>=0){const r=ROUTES[bi];selRoute(bi);$('mapInfo').textContent=`${r.n} · ${r.STOPS.length} Halte · ${rtStat(r).t} · ${r.info}`;$('mapInfo').dataset.ri=String(bi)}}
@@ -2139,7 +2123,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=195,VERS='1.9.5 Beta',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta'},CHANGES={
+const VER=196,VERS='1.9.6 Beta',VNAME={100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta'},CHANGES={
+196:['Neuer Netzplan im Stil echter Verkehrsverbünde: heller Hintergrund, Linien nur waagrecht, senkrecht und im 45-Grad-Winkel, Linienschilder an den Endhalten, Linien der anderen Betriebsart dezent in Grau.'],
 195:['Linienkarte aufgeräumt: nur Linien der gewählten Betriebsart, keine Straßen und Wälder mehr, Ortsnamen erst beim Reinzoomen oder für die gewählte Linie.'],
 194:['Neue Linienkarte: Linien auf gemeinsamen Strecken laufen nebeneinander wie auf einem echten Netzplan, Umsteige-Halte sind hervorgehoben.','Ortsnamen und Linienschilder überdecken sich nicht mehr, gesperrte Linien zeigen das nötige Level.','Mehr Details: Bundesstraßen und A96, Wälder, Wellen auf dem Bodensee, Schweiz, Österreich und Bayern, Legende, Maßstab und Nordpfeil.'],
 193:['Personalplätze werden jetzt mit Levels freigeschaltet: der erste Fahrer ab Level 3, danach ein Platz mehr pro Level (bis 15). Wer schon mehr Fahrer hat, behält sie.','Angestellte Fahrer bringen deutlich weniger Geld. Selbst fahren lohnt sich noch mehr.'],
@@ -2175,7 +2160,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);
-const BUILD=202612100900;let updSeen=BUILD,updV='';
+const BUILD=202612100930;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([\d.]+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
