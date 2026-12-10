@@ -5,7 +5,8 @@
   "description": "Bus-Simulator Oberschwaben mit Mehrspieler-Server",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js --no-browser"
+    "start": "node server.js --no-browser",
+    "test": "node osm/test-convert.js && node osm/test-runtime.js"
   },
   "engines": {
     "node": ">=18"
