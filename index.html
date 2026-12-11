@@ -104,6 +104,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .res b{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:560px){.ib{width:36px;height:36px}.tr .bt{gap:4px}.hudL{max-width:calc(100% - 176px)}.grow{flex-wrap:wrap}.tacho{padding:3px 8px;gap:6px}.tacho b{font-size:28px}.sign{width:34px;height:34px;font-size:15px;border-width:4px}.adv{width:30px;height:30px;font-size:14px}}
 @media(max-width:520px){.fields{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}#mm{width:88px;height:88px}}
+.osmMap{position:absolute;inset:0;z-index:5;border-radius:12px;overflow:hidden;background:#e8eee8}.osmMap[hidden]{display:none}.mapb button.osmOn{background:#1d5b3b;color:#fff}
 </style>
 <div class="box" id="box">
   <canvas id="cv" aria-label="3D-Ansicht der Strecke"></canvas><canvas id="ov2" aria-hidden="true"></canvas>
@@ -143,7 +144,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
     <section class="msec"><div class="msh"><span class="num">1</span>Was willst du fahren?</div>
       <div class="mode" id="modeSel" role="group" aria-label="Bus oder Zug"><button data-m="0" aria-pressed="true"><i data-ic="bus"></i>Bus</button><button data-m="1" aria-pressed="false"><i data-ic="train"></i>Zug</button><button data-m="2" aria-pressed="false" class="dlcB"><i data-ic="box"></i>Cargo</button></div></section>
     <section class="msec"><div class="msh"><span class="num">2</span>Linie wählen</div>
-      <div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div class="mapb"><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie oder einen Ort. Gestrichelt = Konzession noch nicht gekauft.</p>
+      <div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div id="osmMap" class="osmMap" hidden></div><div class="mapb"><button id="osmToggle" aria-label="OpenStreetMap einblenden">OSM</button><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie oder einen Ort. Gestrichelt = Konzession noch nicht gekauft.</p>
       <div class="pick" id="routes"></div></section>
     <section class="msec"><div class="msh"><span class="num">3</span>Fahrzeug wählen</div><div class="pick" id="pick"></div></section>
     <details class="msec sdet"><summary><span class="mi"><i data-ic="gear"></i></span>Einstellungen<span class="chev">›</span></summary>
@@ -1648,7 +1649,7 @@ function frameAt(ss,lat,ps,rl,pt){const q=fr(ss),c=Math.cos(ps),sn=Math.sin(ps),
 const Mx=(F,lx,ly,lz)=>add(add(add(F.p,F.f,lx),F.u,ly),F.r,lz);
 function drawBusAt(bt,ss,lat,ps,rl,pt,o={}){if(BUSES[bt].train){drawTrain(bt,ss,lat,o);return}if(o.wa==null)o.wa=ss/.5;const b=BUSES[bt],F=frameAt(ss,lat,ps+thAt(ss-(b.wb||6)*.75)-thAt(ss),rl,pt);let R=F;if(b.joint){const F2=frameAt(ss-b.joint-4,lat,ps*.4,rl*.6,0),J=Mx(F,-b.joint,0,0);R={f:F2.f,u:F2.u,r:F2.r,p:add(J,F2.f,b.joint)}}return drawBusF(bt,F,R,o)}
 function drawTrain(bt,ss,lat,o={}){const b=BUSES[bt],m=BUSM[bt],rv=o.rev?-1:1,wl=DL.n*.92,n=b.parts.length;
-  b.parts.forEach((p,k)=>{if(o.co===undefined&&!o.dest){}const sf=ss-rv*p.off,sr=sf-rv*p.len,pa=Wp(sf,o.latF?o.latF(sf):lat,0),pb=Wp(sr,o.latF?o.latF(sr):lat,0),f=nrm([pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]]),r=nrm([-f[2],0,f[0]]),u=cross(r,f);trainPart(b,m,p,k,n,p.rev?{f:f.map(q=>-q),u,r:r.map(q=>-q),p:pb}:{f,u,r,p:pa},o.doors,wl,o)})}
+  b.parts.forEach((p,k)=>{if(o.co===undefined&&!o.dest){}const sf=ss-rv*p.off,sr=sf-rv*p.len,pa=Wp(sf,o.latF?o.latF(sf):lat,0),pb=Wp(sr,o.latF?o.latF(sr):lat,0),f=nrm([pa[0]-pb[0],pa[1]-pb[1],pa[2]-pb[2]]);let r=nrm([-f[2],0,f[0]]),u=cross(r,f);const ki=K[sIdx(sf)]||0,bank=Math.max(-.12,Math.min(.12,Math.atan((v*v)*ki/9.81)*.72)),cb=Math.cos(bank),sb=Math.sin(bank),ru=r;r=add(ru.map(q=>q*cb),u,-sb);u=add(u.map(q=>q*cb),ru,sb);trainPart(b,m,p,k,n,p.rev?{f:f.map(q=>-q),u,r:r.map(q=>-q),p:pb}:{f,u,r,p:pa},o.doors,wl,o)})}
 const TDEST={rb91:'RB 91 Ravensburg',rb93:'RB 93 Friedrichshafen',ire:'IRE Ulm Hbf'};
 function trainDec(b,p,k,F,o){if(p.t==='loco'||b.cargo)return;const L=p.len,yc=p.t[0]==='d'?4.15:p.t==='rs'?.95+2.32:.95+.62+.2,xc=-L*.5,out=[];
   if(o.co){const tex=TP.decal(o.co,PAL[o.cc]||PAL[0]),w=Math.min(5,L*.3),h=.3;for(const zs of[-1,1]){const P=(a,bv)=>Mx(F,xc+a*w/2*zs,yc+bv*h/2,zs*1.465);for(const[q,u,vv]of[[P(-1,-1),0,1],[P(1,-1),1,1],[P(1,1),1,0],[P(-1,-1),0,1],[P(1,1),1,0],[P(-1,1),0,0]])out.push(q[0],q[1],q[2],u,vv)}DEC.push([tex,new Float32Array(out)])}
@@ -2555,6 +2556,13 @@ const rtPts=r=>{const pts=[],off=[],O=PARO[r.id]||[];for(let k=0;k<r.MAP.length-
     let mx=a[0]+b[0],my=a[1]+b[1];const ml=Math.hypot(mx,my);if(ml<.2)return[p[0]+b[0]*b[2],p[1]+b[1]*b[2]];mx/=ml;my/=ml;const o=(a[2]+b[2])/2,cs=Math.max(.5,mx*b[0]+my*b[1]);return[p[0]+mx*o/cs,p[1]+my*o/cs]})};
 const mapVis=()=>ROUTES.filter(r=>!r.xfer&&(!r.drive||DLC_ON())&&(!r.ev||EV_OPEN()));
 function rtStat(r){const own=!r.lic||(firm&&firm.lic[r.id]);if(own)return{own:1,t:r.lic?'Konzession gekauft':'kostenlos'};if(firm&&rLv(r)>LVL())return{lv:rLv(r),t:'ab Level '+rLv(r)};return{price:r.lic,t:'Konzession '+eur(r.lic)}}
+let osmLeaflet=null,osmReady=false,osmMapObj=null,osmLayer=null;
+function osmShow(){const el=$('osmMap'),cv=$('mapC'),btn=$('osmToggle');if(!el||!cv)return;const show=el.hidden;el.hidden=!show;cv.style.visibility=show?'hidden':'visible';btn.classList.toggle('osmOn',show);if(!show)return;
+  if(!osmReady){osmReady=true;const loadCss=document.createElement('link');loadCss.rel='stylesheet';loadCss.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(loadCss);const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=()=>{if(!window.L)return;osmLeaflet=window.L;osmMapObj=osmLeaflet.map(el).setView([47.75,9.52],10);osmLeaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-Mitwirkende'}).addTo(osmMapObj);osmLayer=osmLeaflet.layerGroup().addTo(osmMapObj);osmDraw();};js.onerror=()=>{el.textContent='OpenStreetMap konnte nicht geladen werden. Bitte Internetverbindung prüfen.'};document.head.appendChild(js)}
+  else if(osmMapObj){setTimeout(()=>osmMapObj.invalidateSize(),80);osmDraw()}
+}
+function osmDraw(){if(!osmLeaflet||!osmMapObj||!osmLayer)return;osmLayer.clearLayers();for(const r of mapVis()){const pts=(r.MAP||[]).filter(n=>GEO[n]).map(n=>GEO[n]);if(pts.length<2)continue;const line=osmLeaflet.polyline(pts,{color:r.col||'#267c52',weight:r===RT?6:3,opacity:r===RT?1:.55,dashArray:r.lic&&!(firm&&firm.lic[r.id])?'8 7':null});line.bindTooltip(r.n.split(' · ')[0]);line.addTo(osmLayer);if(r===RT)osmMapObj.fitBounds(line.getBounds(),{padding:[24,24]})}}
+$('osmToggle').onclick=osmShow;
 function drawLineMap(){const ALL=mapVis(),act=r=>!!r.rail===!!RT.rail,RL=ALL.filter(act),OTH=ALL.filter(r=>!act(r));parCalc(RL);const c=mapX,K=mapV.k,occ=[];c.clearRect(0,0,MW,MH);c.save();
   occ.push([MW-100,0,100,300],[180,0,MW-380,30]);const hit=(x,y,w,h)=>x<4||y<4||x+w>MW-4||y+h>MH-4||occ.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]),take=(x,y,w,h)=>occ.push([x,y,w,h]);
   c.fillStyle='#f6f7f4';c.fillRect(0,0,MW,MH);
