@@ -28,7 +28,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.6 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.7 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -972,7 +972,7 @@ function lxBuild(mbs,ci){if(RT.rail)return;const asp=C('#5d6168'),wl=C('#eef1f3'
   // Lichterketten über der Straße
   if(XMAS_ON)for(const tw of TOWNS){if(!tw.big)continue;for(let ss=Math.max(S0+8,tw.a)+10;ss<Math.min(SMAX-20,tw.b);ss+=56){if(turnAt(ss,10)||rbAt(ss,20))continue;const mb=mbs[ci(ss)],d0=mb.det;mb.det=true;const A=Wp(ss,7.8,6.1),B=Wp(ss+14,-7.8,6.1);for(let k=1;k<14;k++){const t2=k/14,y=-1.1*4*t2*(1-t2),p=[A[0]+(B[0]-A[0])*t2,A[1]+(B[1]-A[1])*t2+y,A[2]+(B[2]-A[2])*t2];bulb(mb,p,GLOW(['#ff4d4d','#ffd23f','#ffffff','#5ad1ff'][k%4],1.8))}mb.det=d0}}}
 
-function fwPlan(){FW=[];if(RT.rail)return;let last=-1e9;for(let a=STOPS[0].s+150;a<END-150;a+=10){if(a-last<220)continue;if(inTown(a)||inTown(a+40)||inTown(a-40))continue;const sg=rnd()<.5?-1:1,len=55+rnd()*65,ang=(rnd()-.5)*.7,sh=len*Math.tan(ang),s0=Math.min(a,a+sh)-8,s1=Math.max(a,a+sh)+8;
+function fwPlan(){FW=[];return;let last=-1e9;for(let a=STOPS[0].s+150;a<END-150;a+=10){if(a-last<220)continue;if(inTown(a)||inTown(a+40)||inTown(a-40))continue;const sg=rnd()<.5?-1:1,len=55+rnd()*65,ang=(rnd()-.5)*.7,sh=len*Math.tan(ang),s0=Math.min(a,a+sh)-8,s1=Math.max(a,a+sh)+8;
     if(STOPS.some(q=>Math.abs(q.s-a)<45)||JUNC.some(J=>Math.abs(J.s-a)<40)||RAILS.some(X=>Math.abs(X.s-a)<50)||LIGHTS.some(l=>Math.abs(l.s-a)<45)||STATIONS.some(q=>Math.abs(q.s-a)<60)||turnAt(a,20)||rbAt(a,30)||zAt(a)>0||inWater(a)||(sg<0&&shoreAt(a))||(UML&&a>UML.a-60&&a<UML.b+60)||(RT.LAND||[]).some(L=>L.b>s0-10&&L.a<s1+10)||LX.some(x=>x.sg===sg&&x.a<s1+15&&x.a+x.L>s0-15)||EXITS.some(e=>Math.abs(e.s-a)<350)||ZEB.some(z=>Math.abs(z.s-a)<20))continue;
     let ok=true;for(let i=sIdx(s0);i<=sIdx(s1)&&ok;i++)if(limAt(i,sg)<len*.6+6)ok=false;if(!ok)continue;const L2=Math.min(len,limAt(sIdx(a),sg)-4);
     if(BL.some(b=>{const b0=S0+b.n0*SL,b1=S0+b.n1*SL;if(b1<s0||b0>s1)return false;for(let o=6;o<L2;o+=4){const ss=a+o*Math.tan(ang);if(ss>b0-4&&ss<b1+4&&o>Math.min(b.oi*sg,b.oo*sg)-3&&o<Math.max(b.oi*sg,b.oo*sg)+3)return true}return false}))continue;
@@ -2540,7 +2540,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=216,VERS='1.11.6 Beta',VNAME={216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=217,VERS='1.11.7 Beta',VNAME={217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+ 217:['Die kleinen braunen Feldwege neben der Straße sind weg, der Wald bleibt.'],
  216:['Boden wieder wie vorher – keine weißen Löcher mehr neben der Straße.'],
  215:['Keine zerstückelten grauen Straßenteile mehr neben der Strecke.'],
  214:['Linie 7395 jetzt am Bodensee entlang ab Fischbach: Immenstaad, Hagnau, Meersburg, Überlingen und an den Klippen bei Sipplingen vorbei nach Stockach – angeschlossen an Linie 4.','Tankstellen: vier verschiedene Marken mit eigenen Farben, Shop, Bäckerei oder Markt. An der B30 gibt es Raststätten.'],
@@ -2596,7 +2597,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612112330;let updSeen=BUILD,updV='';
+const BUILD=202612120000;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
