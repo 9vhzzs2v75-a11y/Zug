@@ -28,7 +28,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.7 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.8 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -1962,15 +1962,15 @@ function mkXfer(from,to,rail,toStop,vi){const km=geoKm(from,to),L=xfLen(km);let 
     RAILS:rail?[{s:Math.round(L*.35),n:'Feldweg'}]:[],JUNC:rail?[]:[{s:Math.round(L*.3),side:1},{s:Math.round(L*.72),side:-1}],LAND:[],ROUTE:segs}}
 function preReal(RL,from){const G0=geomOf(RL),tx=G0.MX[0],tz=G0.MZ[0],th0=G0.TH[0];let best=null;
   for(const R2 of ROUTES){if(R2===RL||R2.xfer||R2.ev||R2.base||R2.pre||!!R2.rail!==!!RL.rail)continue;const q=R2.STOPS.find(q=>q.n.startsWith(from));if(!q)continue;const G=geomOf(R2);let bi=-1,bd=1e9;for(let i=0;i<=G.N;i++){const d=(G.MX[i]-tx)**2+(G.MZ[i]-tz)**2;if(d<bd){bd=d;bi=i}}
-    if(bd>3600)continue;const iq=Math.round((q.s+160)/SL),L=Math.abs(bi-iq)*SL;if(L<240||L>12000)continue;if(!best||L<best.L)best={G,iq,bi,L}}
-  if(!best)return null;const{G,iq,bi}=best,dr=bi>iq?1:-1,th=[];for(let i=iq;i!==bi;i+=dr)th.push(G.TH[i]+(dr>0?0:Math.PI));th.push(th0);const n=th.length;for(let k=1;k<n-1;k++){let d=th[k]-th[k-1];th[k]=th[k-1]+Math.atan2(Math.sin(d),Math.cos(d))}
+    if(bd>3600)continue;const iq=Math.round((q.s+160)/SL),L=Math.abs(bi-iq)*SL;if(L<240||L>12000)continue;if(!best||L<best.L)best={G,iq,bi,L,R2}}
+  if(!best)return null;const{G,iq,bi,R2}=best,dr=bi>iq?1:-1,th=[],E2=R2.ELEV,eA=ss=>{let k=0;while(k<E2.length-2&&ss>E2[k+1][0])k++;const u=Math.max(0,Math.min(1,(ss-E2[k][0])/((E2[k+1][0]-E2[k][0])||1)));return E2[k][1]+(E2[k+1][1]-E2[k][1])*u},EV=[];for(let i=iq,k=0;i!==bi;i+=dr,k++)if(k%40===0)EV.push([k*SL,eA(-160+i*SL)]);for(let i=iq;i!==bi;i+=dr)th.push(G.TH[i]+(dr>0?0:Math.PI));th.push(th0);const n=th.length;for(let k=1;k<n-1;k++){let d=th[k]-th[k-1];th[k]=th[k-1]+Math.atan2(Math.sin(d),Math.cos(d))}
   let er=th0-th[n-2];er=Math.atan2(Math.sin(er),Math.cos(er));const m=Math.min(n-1,60);for(let k=0;k<m;k++){const u=(k+1)/m;th[n-1-m+k]+=er*u*u*(3-2*u)}th[n-1]=th[n-2];
-  const segs=[];for(let k=1;k<n;k+=5){const e=Math.min(n-1,k+4);let d=0;for(let j=k;j<=e;j++){let q=th[j]-th[j-1];d+=q}segs.push([(e-k+1)*SL,d*180/Math.PI])}return segs}
+  const segs=[];for(let k=1;k<n;k+=5){const e=Math.min(n-1,k+4);let d=0;for(let j=k;j<=e;j++){let q=th[j]-th[j-1];d+=q}segs.push([(e-k+1)*SL,d*180/Math.PI])}segs.ev=EV;return segs}
 function mkLineX(RL,from,to){const km=geoKm(from,to);let D=Math.max(640,Math.round(xfLen(km)/4)*4);let h=7;for(const ch of from+to)h=(h*31+ch.charCodeAt(0))%2147483;const rr=()=>{h=(h*16807)%2147483647;return h/2147483647};
-  const segs=[];let acc=0,sg=rr()<.5?1:-1;const tail=160;while(acc<D-tail){let sl=Math.round((240+rr()*380)/4)*4;sl=Math.min(sl,D-tail-acc);segs.push([sl,0]);acc+=sl;if(acc>=D-tail)break;let cl=Math.round((120+rr()*140)/4)*4;if(acc+cl>D-tail){segs[segs.length-1][0]+=D-tail-acc;acc=D-tail;break}segs.push([cl,Math.round(sg*(8+rr()*22))]);sg=-sg;acc+=cl}segs.push([tail,0]);let real=false;try{const rp=preReal(RL,from);if(rp){segs.length=0;segs.push(...rp);D=rp.reduce((a,q)=>a+q[0],0);real=true}}catch(e){}
+  const segs=[];let acc=0,sg=rr()<.5?1:-1;const tail=160;while(acc<D-tail){let sl=Math.round((240+rr()*380)/4)*4;sl=Math.min(sl,D-tail-acc);segs.push([sl,0]);acc+=sl;if(acc>=D-tail)break;let cl=Math.round((120+rr()*140)/4)*4;if(acc+cl>D-tail){segs[segs.length-1][0]+=D-tail-acc;acc=D-tail;break}segs.push([cl,Math.round(sg*(8+rr()*22))]);sg=-sg;acc+=cl}segs.push([tail,0]);let real=false;try{const rp=preReal(RL,from);if(rp){segs.length=0;segs.push(...rp);segs.ev=rp.ev;D=rp.reduce((a,q)=>a+q[0],0);real=true}}catch(e){}
   const big=t=>SITES[t]&&SITES[t][0]>=2?1:0,S0n=-160-D,e0=RL.ELEV[0][1],pj=!real&&D>900?[{s:S0n+160+Math.round(D*.35/4)*4,side:1},{s:S0n+160+Math.round(D*.7/4)*4,side:-1}]:[];
   return Object.assign({},RL,{base:RL,pre:D,preFrom:from,lineROUTE:RL.ROUTE,preSegs:segs,ROUTE:segs.concat(RL.ROUTE),preReal:real,TOWNS:[{n:from,a:S0n-100,b:S0n+500,big:big(from)},...(!real&&D>1400?[{n:'Vorort',a:S0n+Math.round(D*.45),b:S0n+Math.round(D*.45)+360}]:[]),...RL.TOWNS],JUNC:[...pj,...RL.JUNC],
-    ELEV:[[S0n,e0+4],[S0n+Math.round(D*.45),e0+14],[-360,e0+2],...RL.ELEV],fuel:Math.min(100,(RL.fuel||30)+Math.round(D/220))})}
+    ELEV:real&&segs.ev&&segs.ev.length?[...segs.ev.map(e=>[S0n+e[0],e[1]]),...RL.ELEV.filter(e=>e[0]>=-160)]:[[S0n,e0+4],[S0n+Math.round(D*.45),e0+14],[-360,e0+2],...RL.ELEV],fuel:Math.min(100,(RL.fuel||30)+Math.round(D/220))})}
 function xferJoin(){const X=XF;XF=null;const fc=Math.round(fuelUsed*(bus.battery?1.6:4)*lossF());fuelUsed=0;if(firm&&fc>0){if(X&&X.kind==='c'&&firm.cg)firm.cg.money=Math.max(0,firm.cg.money-fc);else firm.money=Math.max(0,firm.money-fc);saveFirm()}const nq=STOPS[stopIdx]||STOPS[0];toast(`Anfahrt geschafft${fc>0?` (Energie −${eur(fc)})`:''}. ${CG?'Weiter zur Ladestelle':'Hier beginnt '+RT.n.split(' · ')[0]+', nächster Halt'} ${nq.n}.`,'good');sendPresence(true)}
 function xlRestore(){const k=ROUTES.indexOf(RT);if(k>=0&&RT.base)ROUTES[k]=RT.base;XF=null;selRoute(k>=0?k:0)}
 function startXfer(cg){const b=BUSES[sel],T0=rT0(RT);XF={ri,sel,cg:!!cg,cgm:CGM,cjs:typeof CJS!=='undefined'?CJS:null,from:XRUN.src,to:T0,kind:vKind(b)};
@@ -2540,7 +2540,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=217,VERS='1.11.7 Beta',VNAME={217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=218,VERS='1.11.8 Beta',VNAME={218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+ 218:['Anfahrt vom Depot: Die Straße hat jetzt die richtige Höhe – keine schwebenden Straßen und keine Städte mehr, die tief unten liegen.'],
  217:['Die kleinen braunen Feldwege neben der Straße sind weg, der Wald bleibt.'],
  216:['Boden wieder wie vorher – keine weißen Löcher mehr neben der Straße.'],
  215:['Keine zerstückelten grauen Straßenteile mehr neben der Strecke.'],
@@ -2597,7 +2598,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612120000;let updSeen=BUILD,updV='';
+const BUILD=202612120030;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
