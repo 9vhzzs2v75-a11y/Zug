@@ -28,7 +28,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.2 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 1.11.3 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -505,7 +505,7 @@ const ROUTES=[
   ELEV:[[-160,400],[0,399],[1150,410],[2400,470],[3250,520],[4700,555],[5100,557],[5724,560]],RAILS:[{s:2900,n:'Hergatz West'}],JUNC:[{s:300,side:1},{s:800,side:-1},{s:1350,side:1},{s:2250,side:-1},{s:3600,side:1},{s:4500,side:-1},{s:5300,side:1}],
   LAND:[{s:4950,side:1,k:'church',n:'St. Martin'}],
   ROUTE:[[140,-26.482],[140,-22.98],[140,-15.935],[140,-6.996],[140,2.079],[24,90],[132,9.929],[132,13.822],[136,15.061],[20,54],[28,-108,'rb'],[20,54],[124,9.187],[124,3.438],[124,-3.725],[128,-11.849],[132,-20.012],[132,-25.819],[136,-29.118],[124,-24.755],[124,-18.875],[124,-8.841],[128,5.475],[148,42.057],[152,25.196],[148,38.814],[148,44.691],[148,10.975],[156,-47.037],[200,-42.609],[140,-15.009],[140,-8.275],[140,-7.934],[140,-12.532],[140,-18.602],[20,54],[28,-108,'rb'],[20,54],[124,-19.414],[124,-15.761],[124,-7.817],[128,-0.226],[24,-90],[148,0],[152,0],[148,0],[148,0],[148,0],[156,0]]},
- {id:'xm',ev:1,n:'Weihnachts-Event · Sprudel-Tour',lic:0,pay:1700,col:'#d62828',hubN:'Wangen',far:[15000,-6000],MAP:['Unterankenreute','Ravensburg','Friedrichshafen','Tettnang','Obereisenbach','Amtzell','Wangen'],info:'Nur bis 19. Dezember und nur einmal fahrbar: von Unterankenreute über Ravensburg, Friedrichshafen, Tettnang und Obereisenbach nach Wangen. Belohnung: der Weihnachts-Sprudelbus.',fuel:46,
+ {id:'xm',ev:1,n:'Weihnachts-Event · Sprudel-Tour',lic:0,pay:1700,col:'#d62828',hubN:'Wangen',place:[-558.3,-625.02,1.437482],align:'start',warp:[1800,4300],alignS:4400,MAP:['Unterankenreute','Ravensburg','Friedrichshafen','Tettnang','Obereisenbach','Amtzell','Wangen'],info:'Nur bis 19. Dezember und nur einmal fahrbar: von Unterankenreute über Ravensburg, Friedrichshafen, Tettnang und Obereisenbach nach Wangen. Belohnung: der Weihnachts-Sprudelbus.',fuel:46,
   STOPS:[{n:'Unterankenreute',s:0},{n:'Schlier Rathaus',s:760},{n:'Ravensburg Bahnhof',s:1700},{n:'Meckenbeuren',s:3100},{n:'Friedrichshafen Stadtbahnhof',s:4400},{n:'Tettnang Stadtmitte',s:5650},{n:'Obereisenbach',s:6450},{n:'Amtzell',s:8000},{n:'Wangen im Allgäu Bahnhof',s:9700}],
   TOWNS:[{n:'Unterankenreute',a:-200,b:230},{n:'Schlier',a:600,b:900},{n:'Ravensburg',a:1450,b:2150,big:1},{n:'Meckenbeuren',a:2950,b:3300},{n:'Friedrichshafen',a:4000,b:4600,big:1},{n:'Tettnang',a:5450,b:5900,big:1},{n:'Obereisenbach',a:6300,b:6600},{n:'Amtzell',a:7850,b:8200},{n:'Wangen im Allgäu',a:9300,b:10300,big:1}],
   STATIONS:[{s:2350},{s:7100}],LIGHTS:[{s:2000,o:0},{s:4560,o:2},{s:5800,o:4},{s:9450,o:1}],B30:[[2410,2890]],EXITS:[],XMAS:[1800,4450,5700,9650],BLITZ:[{s:3800},{s:8800}],
@@ -575,10 +575,10 @@ function addB(s0,s1,oi,oo,h,o){const n0=Math.floor((s0-S0)/SL),n1=Math.max(n0+1,
 function geomOf(RT){const S0s=S0;S0=-160;const P=integ(RT.pre?RT.lineROUTE:RT.ROUTE),N=P.N,K=P.K,TH=P.TH,MX=P.MX,MZ=P.MZ,END=RT.STOPS[RT.STOPS.length-1].s;
   if(!HUBREF)HUBREF={x:1446.7445,z:-2565.4553,th:-Math.PI/2};
   if(RT.place){const[px,pz,pa]=RT.place,c=Math.cos(pa),sn=Math.sin(pa);for(let i=0;i<=N+1;i++){const x=MX[i],z=MZ[i];MX[i]=px+x*c-z*sn;MZ[i]=pz+x*sn+z*c;TH[i]+=pa}
-    if(RT.align==='start'){const ih=Math.round((END-S0)/SL),ex=HUBREF.x-MX[ih],ez=HUBREF.z-MZ[ih];for(let i=0;i<=N+1;i++){const u=sm(RT.warp[0],RT.warp[1],S0+i*SL);MX[i]+=ex*u;MZ[i]+=ez*u}}
+    if(RT.align==='start'){const ih=Math.round(((RT.alignS??END)-S0)/SL),ex=HUBREF.x-MX[ih],ez=HUBREF.z-MZ[ih];for(let i=0;i<=N+1;i++){const u=sm(RT.warp[0],RT.warp[1],S0+i*SL);MX[i]+=ex*u;MZ[i]+=ez*u}}
     S0=S0s;return{N,K,TH,MX,MZ}}
   let HR=HUBREF;if(RT.hub){const RH=ROUTES[RT.hub.r].base||ROUTES[RT.hub.r],G=geomOf(RH),ih=Math.round((RT.hub.s+160)/SL);HR={x:G.MX[ih],z:G.MZ[ih],th:G.TH[ih]}}
-  if(RT.far){for(let i=0;i<=N+1;i++){MX[i]+=RT.far[0];MZ[i]+=RT.far[1]}}else{const ih=Math.round((END-S0)/SL);if(RT.align==='start'){const ex=HUBREF.x-MX[ih],ez=HUBREF.z-MZ[ih];for(let i=0;i<=N+1;i++){const u=sm(RT.warp[0],RT.warp[1],S0+i*SL);MX[i]+=ex*u;MZ[i]+=ez*u}}
+  if(RT.far){for(let i=0;i<=N+1;i++){MX[i]+=RT.far[0];MZ[i]+=RT.far[1]}}else{const ih=Math.round(((RT.alignS??END)-S0)/SL);if(RT.align==='start'){const ex=HUBREF.x-MX[ih],ez=HUBREF.z-MZ[ih];for(let i=0;i<=N+1;i++){const u=sm(RT.warp[0],RT.warp[1],S0+i*SL);MX[i]+=ex*u;MZ[i]+=ez*u}}
    else{const ja=RT.startHub?Math.round((0-S0)/SL):ih,a=(RT.startHub&&!RT.hubSame?HR.th+Math.PI:HR.th)-TH[ja],c=Math.cos(a),sn=Math.sin(a),hx=MX[ja],hz=MZ[ja],ox=-Math.sin(HR.th)*(RT.hubOff||0),oz=Math.cos(HR.th)*(RT.hubOff||0);for(let i=0;i<=N+1;i++){const dx=MX[i]-hx,dz=MZ[i]-hz;MX[i]=HR.x+ox+dx*c-dz*sn;MZ[i]=HR.z+oz+dx*sn+dz*c;TH[i]+=a}}}
   hubStr(RT,{N,K,TH,MX,MZ},END);S0=S0s;return{N,K,TH,MX,MZ}}
 function hubStrF(rt,P,endS){if(!FNR[rt.id]||rt.id==='f7'||rt.align)return;const N=P.N,ja=rt.startHub?Math.round((0-S0)/SL):Math.round((endS-S0)/SL),Tj=P.TH[ja],T0=rt.startHub?Tj:Tj+Math.atan2(Math.sin(HUBREF.th-Tj),Math.cos(HUBREF.th-Tj)),TH2=new Float32Array(N+2),X=P.MX,Z=P.MZ;
@@ -2637,7 +2637,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=212,VERS='1.11.2 Beta',VNAME={212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=213,VERS='1.11.3 Beta',VNAME={213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+ 213:['Weihnachts-Event jetzt in der gemeinsamen Karte: Start in Unterankenreute, über den Knoten Friedrichshafen weiter nach Wangen.'],
  212:['Anfahrt ohne passende Linie führt jetzt durch Orte mit Häusern statt durch leeres Land.','Am Startbahnhof stehen Häuser weiter weg vom Gleis.','Wieder mehr Abzweige der anderen Linien sichtbar.'],
  211:['Depots sind jetzt fest in die Karte eingebunden: Die Anfahrt vom Betriebshof führt über die echten Straßen und Gleise der anderen Linien – durch die Orte mit Häusern, für alle Spieler gleich.'],
  210:['Stabile Welt: Die Häuser sind wieder wie vor 1.10.7 – keine Häuser mehr auf Gleisen oder Straßen.','Behalten: Landebahn, Gärten, Gehwege, Zugneigung, richtige Haltestellenfolge der RB 91 und aufgeräumte Fremdstraßen.'],
@@ -2689,7 +2690,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612112000;let updSeen=BUILD,updV='';
+const BUILD=202612112100;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
