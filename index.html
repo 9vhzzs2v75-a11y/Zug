@@ -81,7 +81,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.25}.rk>b{font:700 19px/1 "Barlow Condensed",sans-serif;text-align:center}.rk.me{background:rgba(246,199,0,.12);border-radius:8px}.rk .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rk small{display:block;color:var(--mute);font-size:12px}
 #mapC{width:100%;height:auto;aspect-ratio:900/620;display:block;border-radius:12px;background:#f6f7f4;margin:4px 0 6px;touch-action:pan-y;cursor:grab}#mapC.zoomed{touch-action:none}
 .mode{display:flex;gap:8px;margin:8px 0 6px}.mode button{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--line);background:#0d1d19;font:700 20px/1 "Barlow Condensed",sans-serif}.mode button[aria-pressed=true]{border-color:var(--yel);background:#1d3a32;color:var(--yel)}
-.mapw{position:relative}.mapb{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:6px}.mapb button{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);background:rgba(13,29,25,.9);font:700 22px/1 Barlow,sans-serif}
+.mapw{position:relative}.osmMap{position:absolute;inset:4px 0 6px;border-radius:12px;overflow:hidden;background:#e8eee8;z-index:2}.osmMap[hidden]{display:none}.mapb{position:absolute;top:10px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:3}.mapb button{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);background:rgba(13,29,25,.9);font:700 22px/1 Barlow,sans-serif}.mapb #osmToggle{font-size:14px;font-weight:800}.mapb #osmToggle.osmOn{border-color:var(--yel);color:var(--yel);background:#1d3a32}
 #mapInfo{min-height:2.6em}
 .mh{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 2px}.mapH{font-size:13px!important;color:var(--mute)!important;margin:0 0 4px!important}
 #todI,#wxI{margin-left:8px;background:#10251f;color:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
@@ -143,7 +143,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
     <section class="msec"><div class="msh"><span class="num">1</span>Was willst du fahren?</div>
       <div class="mode" id="modeSel" role="group" aria-label="Bus oder Zug"><button data-m="0" aria-pressed="true"><i data-ic="bus"></i>Bus</button><button data-m="1" aria-pressed="false"><i data-ic="train"></i>Zug</button><button data-m="2" aria-pressed="false" class="dlcB"><i data-ic="box"></i>Cargo</button></div></section>
     <section class="msec"><div class="msh"><span class="num">2</span>Linie wählen</div>
-      <div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div class="mapb"><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie oder einen Ort. Gestrichelt = Konzession noch nicht gekauft.</p>
+      <div class="mapw"><canvas id="mapC" width="900" height="620" aria-label="Linienkarte: tippe auf eine Linie, um sie auszuwählen"></canvas><div id="osmMap" class="osmMap" hidden aria-label="OpenStreetMap mit Streckenverläufen"></div><div class="mapb"><button id="osmToggle" type="button" aria-label="OpenStreetMap anzeigen" aria-pressed="false">OSM</button><button id="mzI" aria-label="Karte vergrößern">+</button><button id="mzO" aria-label="Karte verkleinern">−</button><button id="mzF" aria-label="Ganze Karte zeigen">⤢</button></div></div><p class="mapH" id="mapInfo">Tippe auf eine Linie oder einen Ort. Gestrichelt = Konzession noch nicht gekauft.</p>
       <div class="pick" id="routes"></div></section>
     <section class="msec"><div class="msh"><span class="num">3</span>Fahrzeug wählen</div><div class="pick" id="pick"></div></section>
     <details class="msec sdet"><summary><span class="mi"><i data-ic="gear"></i></span>Einstellungen<span class="chev">›</span></summary>
@@ -2555,6 +2555,50 @@ const rtPts=r=>{const pts=[],off=[],O=PARO[r.id]||[];for(let k=0;k<r.MAP.length-
     let mx=a[0]+b[0],my=a[1]+b[1];const ml=Math.hypot(mx,my);if(ml<.2)return[p[0]+b[0]*b[2],p[1]+b[1]*b[2]];mx/=ml;my/=ml;const o=(a[2]+b[2])/2,cs=Math.max(.5,mx*b[0]+my*b[1]);return[p[0]+mx*o/cs,p[1]+my*o/cs]})};
 const mapVis=()=>ROUTES.filter(r=>!r.xfer&&(!r.drive||DLC_ON())&&(!r.ev||EV_OPEN()));
 function rtStat(r){const own=!r.lic||(firm&&firm.lic[r.id]);if(own)return{own:1,t:r.lic?'Konzession gekauft':'kostenlos'};if(firm&&rLv(r)>LVL())return{lv:rLv(r),t:'ab Level '+rLv(r)};return{price:r.lic,t:'Konzession '+eur(r.lic)}}
+let osmReady=false,osmMapObj=null,osmLayer=null,osmLeaflet=null;
+function osmShow(){
+  const el=$('osmMap'),cv=$('mapC'),btn=$('osmToggle');
+  if(!el||!cv||!btn)return;
+  const show=el.hidden;
+  el.hidden=!show;
+  cv.style.visibility=show?'hidden':'visible';
+  btn.classList.toggle('osmOn',show);
+  btn.setAttribute('aria-pressed',String(show));
+  btn.setAttribute('aria-label',show?'OpenStreetMap ausblenden':'OpenStreetMap anzeigen');
+  if(!show)return;
+  if(!osmReady){
+    osmReady=true;
+    const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+    const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload=()=>{
+      if(!window.L)return;
+      osmLeaflet=window.L;
+      osmMapObj=osmLeaflet.map(el).setView([47.75,9.52],10);
+      osmLeaflet.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap-Mitwirkende'}).addTo(osmMapObj);
+      osmLayer=osmLeaflet.layerGroup().addTo(osmMapObj);
+      osmDraw();
+      setTimeout(()=>osmMapObj.invalidateSize(),100);
+    };
+    js.onerror=()=>{el.textContent='OpenStreetMap konnte nicht geladen werden. Bitte Internetverbindung prüfen.';};
+    document.head.appendChild(js);
+  }else if(osmMapObj){
+    setTimeout(()=>osmMapObj.invalidateSize(),80);
+    osmDraw();
+  }
+}
+function osmDraw(){
+  if(!osmLeaflet||!osmMapObj||!osmLayer)return;
+  osmLayer.clearLayers();
+  for(const r of mapVis()){
+    const pts=(r.MAP||[]).filter(n=>GEO[n]).map(n=>GEO[n]);
+    if(pts.length<2)continue;
+    const line=osmLeaflet.polyline(pts,{color:r.col||'#267c52',weight:r===RT?6:3,opacity:r===RT?1:.55,dashArray:r.lic&&!(firm&&firm.lic[r.id])?'8 7':null});
+    line.bindTooltip(r.n.split(' · ')[0]);
+    line.addTo(osmLayer);
+    if(r===RT)osmMapObj.fitBounds(line.getBounds(),{padding:[24,24]});
+  }
+}
+$('osmToggle').onclick=osmShow;
 function drawLineMap(){const ALL=mapVis(),act=r=>!!r.rail===!!RT.rail,RL=ALL.filter(act),OTH=ALL.filter(r=>!act(r));parCalc(RL);const c=mapX,K=mapV.k,occ=[];c.clearRect(0,0,MW,MH);c.save();
   occ.push([MW-100,0,100,300],[180,0,MW-380,30]);const hit=(x,y,w,h)=>x<4||y<4||x+w>MW-4||y+h>MH-4||occ.some(o=>x<o[0]+o[2]&&x+w>o[0]&&y<o[1]+o[3]&&y+h>o[1]),take=(x,y,w,h)=>occ.push([x,y,w,h]);
   c.fillStyle='#f6f7f4';c.fillRect(0,0,MW,MH);
