@@ -20,28 +20,47 @@ out geom;`;
 const endpoints = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter'
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass.nchc.org.tw/api/interpreter'
 ];
 let osm;
 let lastError;
 for (const endpoint of endpoints) {
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
-        'user-agent': 'RegioDrive-OSM-map-export/1.0'
-      },
-      body: new URLSearchParams({ data: query }),
-      signal: AbortSignal.timeout(240000)
-    });
-    if (!response.ok) throw new Error(`HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`);
-    osm = await response.json();
-    break;
-  } catch (error) {
-    lastError = error;
-    console.warn(`Endpoint unavailable: ${endpoint} — ${error.message}`);
+  // Overpass instances are shared infrastructure. Retry transient capacity errors
+  // with exponential backoff before moving to the next independent endpoint.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      if (attempt > 0) {
+        const delayMs = 3000 * (2 ** (attempt - 1));
+        console.log(`Retrying ${endpoint} in ${delayMs / 1000}s (attempt ${attempt + 1}/3)...`);
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
+          'user-agent': 'RegioDrive-OSM-map-export/1.0'
+        },
+        body: new URLSearchParams({ data: query }),
+        signal: AbortSignal.timeout(240000)
+      });
+      const body = await response.text();
+      if (!response.ok) throw new Error(`HTTP ${response.status}: ${body.slice(0, 300)}`);
+      let parsed;
+      try {
+        parsed = JSON.parse(body);
+      } catch {
+        throw new Error(`Expected JSON but received: ${body.slice(0, 180)}`);
+      }
+      if (!Array.isArray(parsed.elements)) throw new Error('Overpass response has no elements array');
+      osm = parsed;
+      break;
+    } catch (error) {
+      lastError = error;
+      console.warn(`Endpoint attempt ${attempt + 1}/3 failed: ${endpoint} — ${error.message}`);
+    }
   }
+  if (osm) break;
 }
 if (!osm) throw new Error(`OSM export failed: ${lastError?.message ?? 'no endpoint response'}`);
 
