@@ -22,11 +22,11 @@ jobs:
         run: node osm/fetch-region.mjs
       - name: Convert GeoJSON to game-world coordinates
         run: node osm/build-local-map.mjs
-      - name: Build connected rail network
+      - name: Build connected rail network and export bus route relations
         run: node osm/build-rail-network.mjs
       - name: Extract Friedrichshafen–Meckenbeuren–Ravensburg route
         run: node osm/build-playable-route.mjs
-      - name: Run map adapter and scene tests
+      - name: Run map adapter, road and public transport scene tests
         run: node --test osm/geo-adapter.test.mjs osm/scene-builder.test.mjs
       - name: Validate playable route
         run: |
