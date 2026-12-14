@@ -52,7 +52,7 @@ export function buildScene(map, view, options={}) {
   if(!view || !['minX','maxX','minZ','maxZ'].every(k=>Number.isFinite(view[k])) || view.minX>=view.maxX || view.minZ>=view.maxZ) throw new TypeError('Invalid view bounds.');
   const pad=Number.isFinite(options.padding)?Math.max(0,options.padding):80;
   const bounds={minX:view.minX-pad,maxX:view.maxX+pad,minZ:view.minZ-pad,maxZ:view.maxZ+pad};
-  const roads=[],rails=[],buildings=[],water=[],forests=[],stops=[];
+  const roads=[],rails=[],transitRoutes=[],buildings=[],water=[],forests=[],stops=[];
   const maxEach=Number.isInteger(options.maxFeatures)?Math.max(1,options.maxFeatures):12000;
   for(const f of map.features){
     const p=f.properties||{}, g=f.geometry;
@@ -62,6 +62,8 @@ export function buildScene(map, view, options={}) {
     if(f.kind==='road'){
       const cls=roadClass(p); if(!cls||roads.length>=maxEach) continue;
       for(const line of lines) if(line.length>1) roads.push({id:f.id,class:cls,width:ROAD_WIDTH[cls]||4,points:simplify(line,options.roadTolerance??2)});
+    } else if(f.kind==='transit' && ['bus','trolleybus','tram'].includes(p.route)){
+      for(const line of lines) if(line.length>1) transitRoutes.push({id:f.id,routeId:p.route_id,mode:p.route,name:p.route_name||p.name||'',ref:p.route_ref||'',operator:p.operator||'',network:p.network||'',points:simplify(line,options.transitTolerance??2)});
     } else if(f.kind==='rail' && (p.railway==='rail'||p.railway==='light_rail'||p.railway==='tram')){
       for(const line of lines) if(line.length>1) rails.push({id:f.id,points:simplify(line,options.railTolerance??1)});
     } else if(f.kind==='building' && buildings.length<maxEach){
@@ -74,5 +76,5 @@ export function buildScene(map, view, options={}) {
       stops.push({id:f.id,name:p.name||'',x:g.coordinates[0],z:g.coordinates[1],type:p.railway?'rail':'bus'});
     }
   }
-  return {bounds,counts:{roads:roads.length,rails:rails.length,buildings:buildings.length,water:water.length,forests:forests.length,stops:stops.length},roads,rails,buildings,water,forests,stops};
+  return {bounds,counts:{roads:roads.length,rails:rails.length,transitRoutes:transitRoutes.length,buildings:buildings.length,water:water.length,forests:forests.length,stops:stops.length},roads,rails,transitRoutes,buildings,water,forests,stops};
 }
