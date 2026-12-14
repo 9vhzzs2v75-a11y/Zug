@@ -22,12 +22,35 @@ jobs:
         run: node osm/fetch-region.mjs
       - name: Convert GeoJSON to game-world coordinates
         run: node osm/build-local-map.mjs
-      - name: Run coordinate adapter tests
+      - name: Build connected rail network
+        run: node osm/build-rail-network.mjs
+      - name: Extract Friedrichshafen–Meckenbeuren–Ravensburg route
+        run: node osm/build-playable-route.mjs
+      - name: Run map adapter and scene tests
         run: node --test osm/geo-adapter.test.mjs osm/scene-builder.test.mjs
-      - name: Commit generated map data
+      - name: Validate playable route
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const r=JSON.parse(fs.readFileSync('osm/playable-route.json')); if(r.stations.map(s=>s.name).join('|')!=='Friedrichshafen Stadt|Meckenbeuren|Ravensburg'||r.points.length<3||r.lengthMetres<10000) throw new Error('Playable rail route validation failed'); console.log(r.points.length+' rail points, '+(r.lengthMetres/1000).toFixed(2)+' km');"
+      - name: Compress generated map data
+        run: |
+          gzip -9 -kf osm/region.geojson
+          gzip -9 -kf osm/region.local.json
+          gzip -9 -kf osm/rail-network.json
+          gzip -9 -kf osm/playable-route.json
+      - name: Commit playable route
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add osm/region.geojson osm/region.local.json
-          git diff --cached --quiet || git commit -m "Add generated OSM region GeoJSON"
+          git add osm/playable-route.json
+          git diff --cached --quiet || git commit -m "Add Friedrichshafen–Meckenbeuren–Ravensburg rail route"
           git push
+      - name: Upload map data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: regio-drive-osm-map
+          path: |
+            osm/region.geojson.gz
+            osm/region.local.json.gz
+            osm/rail-network.json.gz
+            osm/playable-route.json.gz
+          retention-days: 30
