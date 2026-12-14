@@ -56,3 +56,8 @@ multipolygon relations, so some complex building/land-use outlines may be absent
 The export pipeline also runs `node osm/build-rail-network.mjs` after the coordinate adapter. It extracts operational rail, light-rail, tram, and narrow-gauge ways into a connected graph in local metre coordinates. Rail features marked abandoned, disused, razed, proposed, or construction are excluded. Named stop nodes are retained separately. The workflow compresses `osm/rail-network.json` into the `regio-drive-osm-map` artifact.
 
 This graph is a routing/geometry input for the next integration stage; it does not yet replace the game's authored route definitions or render a playable real-world railway by itself.
+
+
+## Freight and cargo operations
+
+The rail graph also retains freight-capable railway segments and dedicated freight infrastructure such as yards, sidings, spurs, industrial tracks, loading tracks and service tracks. Industrial land-use polygons, warehouses and mapped freight terminals are exported as cargo-site candidates. The scene builder exposes these as separate `cargoTracks` and `cargoSites` primitives so freight operations can be rendered and routed separately from passenger stops. OSM coverage varies: private sidings and operational usage may be incomplete or tagged inconsistently, so these features must be checked against the real railway network before they are used for dispatch or simulation.
