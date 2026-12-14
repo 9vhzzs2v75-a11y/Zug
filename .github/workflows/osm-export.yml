@@ -28,9 +28,9 @@ jobs:
         run: node osm/build-rail-network.mjs
       - name: Compress generated map data
         run: |
-          gzip -9 -k osm/region.geojson
-          gzip -9 -k osm/region.local.json
-          gzip -9 -k osm/rail-network.json
+          gzip -9 -kf osm/region.geojson
+          gzip -9 -kf osm/region.local.json
+          gzip -9 -kf osm/rail-network.json
       - name: Commit compressed map data
         run: |
           git config user.name "github-actions[bot]"
