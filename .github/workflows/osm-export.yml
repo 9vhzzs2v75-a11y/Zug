@@ -1,0 +1,29 @@
+name: Build RegioDrive OSM map data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/real-world-map
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download OpenStreetMap extract
+        run: node osm/fetch-region.mjs
+      - name: Commit generated GeoJSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add osm/region.geojson
+          git diff --cached --quiet || git commit -m "Add generated OSM region GeoJSON"
+          git push
