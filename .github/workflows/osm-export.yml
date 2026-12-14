@@ -24,15 +24,18 @@ jobs:
         run: node osm/build-local-map.mjs
       - name: Run coordinate adapter tests
         run: node --test osm/geo-adapter.test.mjs
+      - name: Build connected rail network
+        run: node osm/build-rail-network.mjs
       - name: Compress generated map data
         run: |
           gzip -9 -k osm/region.geojson
           gzip -9 -k osm/region.local.json
+          gzip -9 -k osm/rail-network.json
       - name: Commit compressed map data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add osm/region.geojson.gz osm/region.local.json.gz
+          git add osm/region.geojson.gz osm/region.local.json.gz osm/rail-network.json.gz
           git diff --cached --quiet || git commit -m "Add compressed generated OSM region data"
           git push
       - name: Upload map data artifact
@@ -42,5 +45,6 @@ jobs:
           path: |
             osm/region.geojson.gz
             osm/region.local.json.gz
+            osm/rail-network.json.gz
           if-no-files-found: error
           retention-days: 30
