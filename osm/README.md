@@ -49,3 +49,10 @@ Original OSM tags and feature IDs are retained. The adapter is a data-preparatio
 the playable 3D renderer still needs to consume these features and create the corresponding
 track, road, terrain, building and vegetation meshes. The first export does not include
 multipolygon relations, so some complex building/land-use outlines may be absent.
+
+
+## Rail network graph
+
+The export pipeline also runs `node osm/build-rail-network.mjs` after the coordinate adapter. It extracts operational rail, light-rail, tram, and narrow-gauge ways into a connected graph in local metre coordinates. Rail features marked abandoned, disused, razed, proposed, or construction are excluded. Named stop nodes are retained separately. The workflow compresses `osm/rail-network.json` into the `regio-drive-osm-map` artifact.
+
+This graph is a routing/geometry input for the next integration stage; it does not yet replace the game's authored route definitions or render a playable real-world railway by itself.
