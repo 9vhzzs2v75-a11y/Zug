@@ -11,7 +11,8 @@ export function project([lon, lat], origin = ORIGIN) {
 }
 
 function classify(p = {}) {
-  if (p.railway === 'station' || p.railway === 'halt' || p.highway === 'bus_stop') return 'stop';
+  if (p.railway === 'station' || p.railway === 'halt' || p.highway === 'bus_stop' || p.public_transport === 'platform' || p.public_transport === 'stop_position') return 'stop';
+  if (['bus', 'trolleybus', 'tram'].includes(p.route) && p.route_id) return 'transit';
   if (p.railway) return 'rail';
   if (p.highway) return 'road';
   if (p.building) return 'building';
