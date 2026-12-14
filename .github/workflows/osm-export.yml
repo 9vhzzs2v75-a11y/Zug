@@ -23,7 +23,7 @@ jobs:
       - name: Convert GeoJSON to game-world coordinates
         run: node osm/build-local-map.mjs
       - name: Run coordinate adapter tests
-        run: node --test osm/geo-adapter.test.mjs
+        run: node --test osm/geo-adapter.test.mjs osm/scene-builder.test.mjs
       - name: Commit generated map data
         run: |
           git config user.name "github-actions[bot]"
