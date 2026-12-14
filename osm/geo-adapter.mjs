@@ -11,13 +11,13 @@ export function project([lon, lat], origin = ORIGIN) {
 }
 
 function classify(p = {}) {
+  if (p.railway === 'station' || p.railway === 'halt' || p.highway === 'bus_stop') return 'stop';
   if (p.railway) return 'rail';
   if (p.highway) return 'road';
   if (p.building) return 'building';
   if (p.waterway || p.natural === 'water') return 'water';
   if (p.natural === 'wood' || p.landuse === 'forest') return 'forest';
   if (p.landuse || p.natural || p.leisure) return 'land';
-  if (p.railway === 'station' || p.highway === 'bus_stop') return 'stop';
   return 'other';
 }
 
