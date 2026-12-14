@@ -31,3 +31,21 @@ The current game creates its world procedurally per route. Replacing it safely r
 ## Attribution and licence
 
 Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0. Preserve visible attribution in the game and comply with ODbL when distributing a derived database. See https://www.openstreetmap.org/copyright.
+
+
+## Local game coordinates
+
+After the Overpass export, run:
+
+```sh
+node osm/build-local-map.mjs
+node --test osm/geo-adapter.test.mjs
+```
+
+This creates `osm/region.local.json`. Coordinates are projected to local metres around
+longitude 9.525 / latitude 47.725 (roughly the centre of the Friedrichshafen–Ravensburg
+area): X points east and Z points south, matching the game's horizontal world axes.
+Original OSM tags and feature IDs are retained. The adapter is a data-preparation step;
+the playable 3D renderer still needs to consume these features and create the corresponding
+track, road, terrain, building and vegetation meshes. The first export does not include
+multipolygon relations, so some complex building/land-use outlines may be absent.
