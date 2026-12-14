@@ -14,8 +14,11 @@ const query = `[out:json][timeout:180];
   way["waterway"](${bbox.join(',')});
   node["railway"~"^(station|halt)$"](${bbox.join(',')});
   node["highway"="bus_stop"](${bbox.join(',')});
+  node["public_transport"~"^(platform|stop_position)$"](${bbox.join(',')});
+  way["public_transport"="platform"](${bbox.join(',')});
+  relation["type"="route"]["route"~"^(bus|trolleybus|tram)$"](${bbox.join(',')});
 );
-out geom;`;
+out body geom;`;
 
 const endpoints = [
   'https://overpass-api.de/api/interpreter',
@@ -77,6 +80,25 @@ for (const el of osm.elements ?? []) {
     });
     continue;
   }
+  if (el.type === 'relation' && tags.type === 'route' && ['bus', 'trolleybus', 'tram'].includes(tags.route)) {
+    for (const member of el.members ?? []) {
+      if (member.type !== 'way' || !Array.isArray(member.geometry) || member.geometry.length < 2) continue;
+      const coordinates = member.geometry.map(p => [p.lon, p.lat]);
+      features.push({
+        type: 'Feature',
+        id: `osm-route-${el.id}-way-${member.ref}`,
+        properties: {
+          ...member.tags, osm_type: 'relation_member', osm_id: member.ref,
+          route_id: el.id, route: tags.route,
+          route_name: tags.name || tags.ref || `Route ${el.id}`,
+          route_ref: tags.ref || '', network: tags.network || '',
+          operator: tags.operator || '', public_transport: 'route'
+        },
+        geometry: { type: 'LineString', coordinates }
+      });
+    }
+    continue;
+  }
   if (el.type !== 'way' || !Array.isArray(el.geometry) || el.geometry.length < 2) continue;
   const coordinates = el.geometry.map(p => [p.lon, p.lat]);
   const closed = coordinates.length >= 4 &&
@@ -109,7 +131,7 @@ const geojson = {
     generated_at: new Date().toISOString(),
     bbox_south_west_north_east: bbox,
     feature_count: features.length,
-    note: 'Ways and tagged point features. Multipolygon relations are not included in this first export.'
+    note: 'Ways, tagged points, and member geometries of bus, trolleybus, and tram route relations. Multipolygon relations are not included.'
   },
   features
 };
