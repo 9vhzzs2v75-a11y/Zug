@@ -5,11 +5,15 @@ const output = process.argv[3] || 'osm/rail-network.json';
 const map = JSON.parse(fs.readFileSync(input, 'utf8'));
 
 const RAIL_TYPES = new Set(['rail', 'light_rail', 'tram', 'narrow_gauge', 'subway']);
+const FREIGHT_TRACK_TYPES = new Set(['rail', 'yard', 'siding', 'spur', 'industrial', 'loading_track', 'service']);
+const FREIGHT_EXCLUDED = new Set(['abandoned', 'razed', 'disused', 'construction', 'proposed']);
 const excluded = new Set(['abandoned', 'razed', 'disused', 'construction', 'proposed']);
 const keyOf = ([x, z]) => `${Math.round(x * 2) / 2},${Math.round(z * 2) / 2}`;
 const nodes = new Map();
 const edges = [];
 const stations = [];
+const freightEdges = [];
+const freightFacilities = [];
 
 function nodeFor(point) {
   const key = keyOf(point);
@@ -23,6 +27,10 @@ function nodeFor(point) {
 
 for (const feature of map.features || []) {
   const p = feature.properties || {};
+  if (feature.kind === 'land' && (p.landuse === 'industrial' || p.industrial || p.amenity === 'freight_terminal' || p.railway === 'freight_terminal' || p.building === 'warehouse')) {
+    const rings = feature.geometry.type === 'Polygon' ? feature.geometry.coordinates : feature.geometry.type === 'MultiPolygon' ? feature.geometry.coordinates.flat() : [];
+    if (rings[0]?.length) freightFacilities.push({ id: feature.id, kind: p.amenity === 'freight_terminal' || p.railway === 'freight_terminal' ? 'terminal' : p.building === 'warehouse' ? 'warehouse' : 'industrial', name: p.name || '', footprint: rings[0] });
+  }
   if (feature.kind === 'stop') {
     const name = p.name || p['name:de'] || '';
     if (name) stations.push({ name, x: feature.geometry.coordinates[0], z: feature.geometry.coordinates[1], railway: p.railway || '', public_transport: p.public_transport || '' });
@@ -86,7 +94,7 @@ const result = {
   version: 1,
   origin: map.origin,
   coordinateSystem: 'local-metre-x-east-z-south',
-  summary: { nodes: nodes.size, edges: edges.length, components: components.length, stations: stations.length },
+  summary: { nodes: nodes.size, edges: edges.length, components: components.length, stations: stations.length, freightEdges: freightEdges.length, freightFacilities: freightFacilities.length },
   nodes: [...nodes.values()].map(({ id, x, z }) => ({ id, x, z })),
   edges,
   stations,
