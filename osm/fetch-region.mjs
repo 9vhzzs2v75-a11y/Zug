@@ -19,6 +19,7 @@ out geom;`;
 
 const endpoints = [
   'https://overpass-api.de/api/interpreter',
+  'https://overpass.osm.ch/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.nchc.org.tw/api/interpreter'
@@ -28,11 +29,11 @@ let lastError;
 for (const endpoint of endpoints) {
   // Overpass instances are shared infrastructure. Retry transient capacity errors
   // with exponential backoff before moving to the next independent endpoint.
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
       if (attempt > 0) {
-        const delayMs = 3000 * (2 ** (attempt - 1));
-        console.log(`Retrying ${endpoint} in ${delayMs / 1000}s (attempt ${attempt + 1}/3)...`);
+        const delayMs = [5000, 15000, 30000][attempt - 1];
+        console.log(`Retrying ${endpoint} in ${delayMs / 1000}s (attempt ${attempt + 1}/4)...`);
         await new Promise(resolve => setTimeout(resolve, delayMs));
       }
       const response = await fetch(endpoint, {
@@ -57,7 +58,7 @@ for (const endpoint of endpoints) {
       break;
     } catch (error) {
       lastError = error;
-      console.warn(`Endpoint attempt ${attempt + 1}/3 failed: ${endpoint} — ${error.message}`);
+      console.warn(`Endpoint attempt ${attempt + 1}/4 failed: ${endpoint} — ${error.message}`);
     }
   }
   if (osm) break;
