@@ -52,7 +52,7 @@ export function buildScene(map, view, options={}) {
   if(!view || !['minX','maxX','minZ','maxZ'].every(k=>Number.isFinite(view[k])) || view.minX>=view.maxX || view.minZ>=view.maxZ) throw new TypeError('Invalid view bounds.');
   const pad=Number.isFinite(options.padding)?Math.max(0,options.padding):80;
   const bounds={minX:view.minX-pad,maxX:view.maxX+pad,minZ:view.minZ-pad,maxZ:view.maxZ+pad};
-  const roads=[],rails=[],transitRoutes=[],buildings=[],water=[],forests=[],stops=[];
+  const roads=[],rails=[],cargoTracks=[],transitRoutes=[],buildings=[],water=[],forests=[],stops=[],cargoSites=[];
   const maxEach=Number.isInteger(options.maxFeatures)?Math.max(1,options.maxFeatures):12000;
   for(const f of map.features){
     const p=f.properties||{}, g=f.geometry;
@@ -66,7 +66,7 @@ export function buildScene(map, view, options={}) {
       for(const line of lines) if(line.length>1) transitRoutes.push({id:f.id,routeId:p.route_id,mode:p.route,name:p.route_name||p.name||'',ref:p.route_ref||'',operator:p.operator||'',network:p.network||'',points:simplify(line,options.transitTolerance??2)});
     } else if(f.kind==='rail' && (p.railway==='rail'||p.railway==='light_rail'||p.railway==='tram')){
       for(const line of lines) if(line.length>1) rails.push({id:f.id,points:simplify(line,options.railTolerance??1)});
-    } else if(f.kind==='building' && buildings.length<maxEach){
+    } else if((f.kind==='land'||f.kind==='building') && (p.landuse==='industrial'||p.industrial||p.amenity==='freight_terminal'||p.railway==='freight_terminal'||p.building==='warehouse')) {\n      const ring=lines[0]; if(ring?.length>=4) cargoSites.push({id:f.id,kind:p.amenity==='freight_terminal'||p.railway==='freight_terminal'?'terminal':p.building==='warehouse'?'warehouse':'industrial',name:p.name||'',footprint:simplify(ring,1)});\n    } else if(f.kind==='building' && buildings.length<maxEach){
       const ring=lines[0]; if(ring?.length>=4) buildings.push({id:f.id,kind:p.building||'yes',name:p.name||'',footprint:simplify(ring,options.buildingTolerance??0.7)});
     } else if(f.kind==='water' && water.length<maxEach){
       for(const line of lines) if(line.length>=3) water.push({id:f.id,area:g.type.includes('Polygon'),points:simplify(line,1)});
@@ -76,5 +76,5 @@ export function buildScene(map, view, options={}) {
       stops.push({id:f.id,name:p.name||'',x:g.coordinates[0],z:g.coordinates[1],type:p.railway?'rail':'bus'});
     }
   }
-  return {bounds,counts:{roads:roads.length,rails:rails.length,transitRoutes:transitRoutes.length,buildings:buildings.length,water:water.length,forests:forests.length,stops:stops.length},roads,rails,transitRoutes,buildings,water,forests,stops};
+  return {bounds,counts:{roads:roads.length,rails:rails.length,cargoTracks:cargoTracks.length,cargoSites:cargoSites.length,transitRoutes:transitRoutes.length,buildings:buildings.length,water:water.length,forests:forests.length,stops:stops.length},roads,rails,cargoTracks,cargoSites,transitRoutes,buildings,water,forests,stops};
 }
