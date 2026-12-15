@@ -28,7 +28,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.0.3 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.0.4 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -184,7 +184,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
     <div class="btns"><button class="go" id="resumeB">Weiterfahren</button><button class="alt" id="quitB">Zurück zum Menü</button></div>
   </div></div>
   <div id="swRow" hidden></div>
-<style>#ibW{display:flex;flex-direction:column;gap:5px;margin:8px 0;padding:8px;border-radius:10px;background:#0b1a14;border:1px solid #1f3a2e}#ibW[hidden]{display:none}#ibW b{color:#f6c700;font:800 15px Barlow,sans-serif}#ibW small{color:#9fb5aa}#ibW button{text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #2f5a48;background:#13261f;color:#dfe;font:700 14px Barlow,sans-serif}#ibW button.on{background:#1d5b3a;border-color:#3ddc84}#ibW button:disabled{opacity:.5}
+<style>#ibW{display:flex;justify-content:center;margin-top:8px;padding:6px;border-radius:8px;background:#061009;border:1px solid #1f3a29}#ibW[hidden]{display:none}#ibW b{color:#f6c700;font:800 15px Barlow,sans-serif}#ibW small{color:#9fb5aa}#ibW button{text-align:left;padding:8px 10px;border-radius:9px;border:1px solid #2f5a48;background:#13261f;color:#dfe;font:700 14px Barlow,sans-serif}#ibW button.on{background:#1d5b3a;border-color:#3ddc84}#ibW button:disabled{opacity:.5}
 #swRow{position:fixed;left:50%;transform:translateX(-50%);top:calc(118px + env(safe-area-inset-top));z-index:34;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:92vw}#swRow[hidden]{display:none}#swRow button{padding:9px 14px;border-radius:12px;border:2px solid #f2c14e;background:rgba(14,22,28,.88);color:#fff;font:700 15px Barlow,sans-serif}#swRow button:disabled{opacity:.55;border-color:#5b6770}</style>
 <div id="ibis" hidden><div class="ibh"><b>IBIS</b><span id="ibLine">–</span><button id="ibV" class="ibv" aria-label="Zwischen Strecke und Karte umschalten">Karte</button><button id="ibX" aria-label="Bordcomputer schließen">✕</button></div>
   <div class="ibscr" id="ibScr"><div id="ibDest">–</div><ol id="ibStops"></ol><div id="ibInfo">&nbsp;</div></div><div id="ibMap"></div>
@@ -857,16 +857,33 @@ function trSwTick(){if(!WSET)return;const c=WSET;if(!bus.train||RT.xfer||CG){WSE
   if(c.J?s>=c.J.ss-4:(Math.abs(c.qs-s)<45&&Math.abs(v)<.6&&!doors&&dOpen<=0&&stopIdx>STOPS.findIndex(q=>q.s===c.qs))){WSET=null;if(swOK(c.r)){toast('Weiche gesperrt: '+swOK(c.r),'bad');return}SWC=[c];toast('Weiche umgestellt → '+c.r.n.split(' · ')[0],'good');doSwitch(0)}
   else if(c.J?c.J.ss<s-30:c.qs<s-60)WSET=null}
 function trToggle(k){const L=trSw();const c=L[k??0];if(!c){toast('Keine Weiche voraus.');return}if(WSET&&WSET.key===c.key){WSET=null;sfx('tick');toast('Weiche: geradeaus');}else{const why=swOK(c.r);if(why){toast(why,'bad');return}WSET=c;sfx('tick');toast('Weiche gestellt: '+c.lab,'good')}SWHS='';$('ibW')&&($('ibW').dataset.h='');ibW()}
-function ibW(){const el=$('ibW');if(!el)return;if(!bus.train||CG){el.hidden=true;return}const L=trSw();el.hidden=false;const h=L.map(c=>c.key+Math.round(c.d/50)+swOK(c.r)).join('|')+(WSET?WSET.key:'');if(el.dataset.h===h)return;el.dataset.h=h;
-  el.innerHTML='<b>Gleisplan · Weichen &amp; Abzweige</b>';const cv=document.createElement('canvas'),W=220,n=L.length,H=n?66+n*50:74,dp=Math.min(2,devicePixelRatio||1);cv.width=W*dp;cv.height=H*dp;cv.style.cssText=`width:100%;max-width:${W}px;height:auto;display:block;touch-action:manipulation`;el.appendChild(cv);
-  const c=cv.getContext('2d');c.scale(dp,dp);c.fillStyle='#0f1d19';c.fillRect(0,0,W,H);const yM=H-24,sel=L.findIndex(q=>WSET&&WSET.key===q.key);
-  const trk=(on,col)=>{c.lineCap='round';c.lineWidth=on?7:5;c.strokeStyle=on?col:'#3a4a44';c.stroke();c.lineWidth=1.2;c.strokeStyle='#0f1d19';c.setLineDash([2,6]);c.stroke();c.setLineDash([])};
-  L.forEach((q,k)=>{const y=yM-50*(k+1),xs=24+k*18,why=swOK(q.r);c.beginPath();c.moveTo(xs,yM);c.bezierCurveTo(xs+34,yM,xs+40,y,xs+74,y);c.lineTo(W-12,y);trk(k===sel,why?'#ff4b3e':'#3ddc84');
-    c.font='700 15px Barlow,sans-serif';c.fillStyle=why?'#ff9a8e':k===sel?'#7cf0b0':'#cfe3d9';c.fillText((k===sel?'● ':'')+q.lab.replace(/^Abzweig → |^In [^→]+→ /,'→ '),xs+78,y-8);c.font='600 12px Barlow,sans-serif';c.fillStyle='#8d9b96';c.fillText((q.J?'Abzweig':q.lab.split(' →')[0])+' · '+dTxt(q.d)+(why?' · '+why:''),xs+78,y+15)});
-  c.beginPath();c.moveTo(12,yM);c.lineTo(W-12,yM);trk(sel<0,'#f6c700');c.font='700 13px Barlow,sans-serif';c.fillStyle=sel<0?'#f6c700':'#cfe3d9';c.fillText((sel<0?'● ':'')+'Geradeaus · '+RT.n.split(' · ')[0],16,yM-9);
-  c.fillStyle='#ffffff';c.beginPath();c.moveTo(14,yM-5);c.lineTo(24,yM);c.lineTo(14,yM+5);c.fill();
-  if(!n){c.font='600 11px Barlow,sans-serif';c.fillStyle='#8d9b96';c.fillText('Keine Abzweigung in den nächsten Kilometern',16,yM+16)}
-  cv.onclick=e=>{const r=cv.getBoundingClientRect(),y=(e.clientY-r.top)*H/r.height;let k=Math.round((yM-y)/50)-1;if(y>yM-22){WSET=null;sfx('tick');toast('Weiche: geradeaus');el.dataset.h='';ibW();SWHS='';return}k=Math.max(0,Math.min(n-1,k));const q=L[k];if(!q)return;if(WSET&&WSET.key===q.key){WSET=null;toast('Weiche: geradeaus')}else{const why=swOK(q.r);if(why){toast(why,'bad');return}WSET=q;toast('Weiche gestellt: '+q.lab,'good')}sfx('tick');el.dataset.h='';SWHS='';ibW()}}
+function ibW(){const el=$('ibW');if(!el)return;if(!bus.train||CG){el.hidden=true;return}const L=trSw();el.hidden=false;const sel=L.findIndex(q=>WSET&&WSET.key===q.key),pul=Math.floor(performance.now()/90)%24;
+  const h=L.map(c=>c.key+Math.round(c.d/10)+swOK(c.r)).join('|')+'#'+sel+'#'+pul;if(el.dataset.h===h)return;el.dataset.h=h;
+  let cv=el.querySelector('canvas');if(!cv){el.innerHTML='';cv=document.createElement('canvas');const dp=Math.min(2,devicePixelRatio||1);cv.width=210*dp;cv.height=230*dp;cv.style.cssText='width:210px;height:230px;display:block;border-radius:8px;box-shadow:inset 0 0 0 1px #1f3a29;touch-action:manipulation;cursor:pointer';el.appendChild(cv);
+    cv.onclick=()=>{const L2=trSw(),k=L2.findIndex(q=>WSET&&WSET.key===q.key);let nk=k+1;while(nk<L2.length&&swOK(L2[nk].r))nk++;if(nk>=L2.length){WSET=null;toast('Weiche: geradeaus')}else{WSET=L2[nk];toast('Weiche gestellt: '+L2[nk].lab,'good')}sfx('tick');SWHS='';el.dataset.h='';ibW()}}
+  const c=cv.getContext('2d'),dp=cv.width/210,W=210,H=230;c.setTransform(dp,0,0,dp,0,0);c.fillStyle='#03140a';c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(60,160,95,.13)';c.lineWidth=1;for(let g=0;g<=W;g+=26){c.beginPath();c.moveTo(g,0);c.lineTo(g,H);c.stroke()}for(let g=0;g<=H;g+=26){c.beginPath();c.moveTo(0,g);c.lineTo(W,g);c.stroke()}
+  const cx=W/2,yB=H-30,yT=34,mxD=Math.max(1200,...L.map(q=>q.d+200)),Y=d=>yB-(Math.max(0,d)/mxD)*(yB-yT-40);c.lineCap=c.lineJoin='round';
+  const glow=(path,col,wd,bl)=>{c.strokeStyle=col;c.lineWidth=wd;c.shadowColor=col;c.shadowBlur=bl;c.beginPath();path();c.stroke();c.shadowBlur=0};
+  const pp=.55+.45*Math.sin(pul/24*6.283);
+  // Hauptgleis
+  const yS=sel>=0?Y(L[sel].d):yT;glow(()=>{c.moveTo(cx,yB);c.lineTo(cx,yT-10)},'#0d3d20',9,0);glow(()=>{c.moveTo(cx,yB);c.lineTo(cx,yS)},'#5dff95',4,8);if(sel>=0)glow(()=>{c.moveTo(cx,yS);c.lineTo(cx,yT-10)},'#1f6e3e',3,0);
+  // Abzweige
+  L.forEach((q,k)=>{const y=Y(q.d),sd=k%2?-1:1,ex=cx+sd*62,ey=Math.max(yT+8,y-54),on=k===sel,why=swOK(q.r),col=why?'#ff6b5e':on?'#5dff95':'#2f7a4c',P=()=>{c.moveTo(cx,y);c.bezierCurveTo(cx,y-24,ex,ey+26,ex,ey);c.lineTo(ex,yT-10)};
+    glow(P,'#0d3d20',8,0);glow(P,col,on?4:2.5,on?8:0);
+    if(q.qs!==undefined){c.fillStyle='#16402a';c.fillRect(cx+(sd>0?-26:12),y-16,14,32);c.fillStyle='#9dffb8';c.font='600 10px "Barlow Condensed",sans-serif';c.textAlign=sd>0?'right':'left';c.fillText(q.lab.replace(/^In /,'').split(' →')[0],cx+(sd>0?-30:30),y+4)}
+    // Weichen-Raute
+    c.save();c.translate(cx,y);c.rotate(Math.PI/4);c.fillStyle=on?`rgba(255,242,168,${pp})`:'#03140a';c.strokeStyle=on?'#fff2a8':'#9dffb8';c.lineWidth=1.6;c.fillRect(-4.5,-4.5,9,9);c.strokeRect(-4.5,-4.5,9,9);c.restore();
+    // Signal
+    const sx=cx+(sd>0?-14:14);c.fillStyle='#0b1a12';c.fillRect(sx-4,y-26,8,14);c.beginPath();c.arc(sx,y-19,2.6,0,7);c.fillStyle=why?'#ff4b3e':on?`rgba(255,200,40,${pp})`:'#3ddc84';c.fill();
+    c.font='700 13px "Barlow Condensed",sans-serif';c.fillStyle=why?'#ff9a8e':on?'#fff2a8':'#9dffb8';c.textAlign=sd>0?'right':'left';const tx=sd>0?W-6:6;c.fillText('→ '+q.r.n.split(' · ')[0],tx,ey-6);c.font='600 11px "Barlow Condensed",sans-serif';c.fillStyle='#6fbf8a';c.fillText(dTxt(q.d)+(why?' · '+why:''),tx,ey+8)});
+  // Zug
+  c.fillStyle='#fff';c.shadowColor='#fff';c.shadowBlur=6;c.beginPath();c.moveTo(cx,yB-9);c.lineTo(cx+7,yB+6);c.lineTo(cx,yB+2);c.lineTo(cx-7,yB+6);c.fill();c.shadowBlur=0;
+  // Kopf & Fuß
+  c.fillStyle='rgba(3,20,10,.85)';c.fillRect(0,0,W,24);c.font='700 13px "Barlow Condensed",sans-serif';c.textAlign='left';c.fillStyle='#9dffb8';c.fillText('▸ Stellwerk',8,16);c.textAlign='right';c.fillStyle='#fff2a8';
+  c.fillText(sel>=0?'Abzweig gestellt':'Geradeaus',W-8,16);c.textAlign='center';c.font='600 11px "Barlow Condensed",sans-serif';c.fillStyle='#6fbf8a';
+  c.fillText(L.length?'Tippen = Weiche umstellen · Taste X':'Keine Weiche in den nächsten '+dTxt(mxD-200),cx,H-8);c.textAlign='left';
+  if(!L.length){c.font='700 13px "Barlow Condensed",sans-serif';c.fillStyle='#9dffb8';c.fillText(RT.n.split(' · ')[0]+' · geradeaus',cx+10,yT+14)}}
 function swUI(){const row=$('swRow');if(!row)return;trSwTick();ibW();SWC=swCands();if(bus.train&&!CG){const T=trSw().filter(c=>c.d<900);for(const c of T)if(!SWC.some(o=>o.r===c.r))SWC.push(c)}const h=SWC.map(c=>c.lab+swOK(c.r)+(c.pre?Math.round(c.d/50)+(WSET&&WSET.key===c.key?'*':''):'')).join('|');if(h===SWHS)return;SWHS=h;row.innerHTML='';row.hidden=!SWC.length;SWC.forEach((c,k)=>{const b=document.createElement('button'),why=swOK(c.r);const on=c.pre&&WSET&&WSET.key===c.key;b.textContent=(c.pre?(on?'● Weiche: ':'Weiche stellen: '):'')+c.lab+(c.pre?' · '+dTxt(c.d):'')+(why?' ('+why+')':'');if(on)b.style.borderColor='#3ddc84';b.disabled=!!why;b.onclick=()=>{if(c.pre){WSET=on?null:c;sfx('tick');SWHS='';ibW()}else doSwitch(k)};row.appendChild(b)})}
 function doSwitch(k){const c=SWC[k];if(!c||swOK(c.r))return;const r=c.r;let fs=c.fs,dir=1;
   if(c.J){const G=geomOf(r);let bi=0,bd=1e18;for(let i=0;i<=G.N;i++){const d=(G.MX[i]-c.J.x)**2+(G.MZ[i]-c.J.z)**2;if(d<bd){bd=d;bi=i}}fs=-160+bi*SL+c.J.dir*12;dir=c.J.dir}
@@ -2576,7 +2593,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=225,VERS='2.0.3 Beta',VNAME={220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=226,VERS='2.0.4 Beta',VNAME={220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+226:['Neues Stellwerk im IBIS im Karten-Design: Weichen als Rauten, Signale, leuchtender Fahrweg, Antippen stellt um.'],
 225:['Drehzahlmesser aufgeräumt: weniger Striche, große Digitalanzeige, Gang nur noch oben links.'],
 224:['Wälder, Felder und Seen nach echter Karte zwischen Friedrichshafen, Ravensburg, Tettnang, Markdorf und Lindau.','Altdorfer Wald zwischen Schlier, Unterankenreute, Baindt und Wolfegg.'],
 223:['Neuer Drehzahlmesser mit Farbzonen, Digitalanzeige und Tankbogen.','Eigene Symbole für Tank, Akku und Höhe.','Neuer Schalter zwischen Automatik und Manuell.'],
@@ -2640,7 +2658,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612151225;let updSeen=BUILD,updV='';
+const BUILD=202612151530;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
