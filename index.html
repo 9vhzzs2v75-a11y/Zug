@@ -28,7 +28,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.0.2 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.0.3 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -2287,13 +2287,12 @@ function drawClu(tx,sub,col,q){const c=cluX,dp=Math.min(2,window.devicePixelRati
   if(tr){zone(0,100,'#20405a')}else{zone(700,1700,'#1f7a4a');zone(1700,2500,'#8a6a12');zone(2500,3000,'#a3241d')}
   {const col=tr?'#3cb8ff':val>2500?'#ff4b3e':val>1700?'#ffb020':'#3ddc84';c.save();c.strokeStyle=col;c.globalAlpha=.85;c.lineWidth=3;c.shadowColor=col;c.shadowBlur=8;c.beginPath();c.arc(cx,cy,R-6,a0,ang(val));c.stroke();c.restore()}
   c.strokeStyle='#d9e2de';c.fillStyle='#d9e2de';c.textAlign='center';c.textBaseline='middle';c.font=`700 ${Math.max(8,R*.2)}px "Barlow Condensed",sans-serif`;
-  const nT=tr?20:30;for(let k=0;k<=nT;k++){const vv=k*mx/nT,A=ang(vv),big=tr?k%5===0:k%5===0,mid=!tr&&k%5!==0&&k%(5)===0;c.lineWidth=big?2:1;c.globalAlpha=big?1:.55;const r1=R-10,r2=R-(big?17:13);c.beginPath();c.moveTo(cx+Math.cos(A)*r1,cy+Math.sin(A)*r1);c.lineTo(cx+Math.cos(A)*r2,cy+Math.sin(A)*r2);c.stroke();c.globalAlpha=1;if(big&&(tr||vv%1000===0))c.fillText(tr?Math.round(vv):vv/1000,cx+Math.cos(A)*(R-25),cy+Math.sin(A)*(R-25))}
+  const nT=tr?10:12;for(let k=0;k<=nT;k++){const vv=k*mx/nT,A=ang(vv),big=tr?k%5===0:k%4===0,mid=!tr&&k%5!==0&&k%(5)===0;c.lineWidth=big?2.2:1.2;c.globalAlpha=big?1:.45;const r1=R-10,r2=R-(big?18:14);c.beginPath();c.moveTo(cx+Math.cos(A)*r1,cy+Math.sin(A)*r1);c.lineTo(cx+Math.cos(A)*r2,cy+Math.sin(A)*r2);c.stroke();c.globalAlpha=1;if(big&&vv>0&&vv<mx&&(tr||vv%1000===0))c.fillText(tr?Math.round(vv):vv/1000,cx+Math.cos(A)*(R-25),cy+Math.sin(A)*(R-25))}
   {const fr0=Math.max(0,Math.min(1,fuel/100)),b0=Math.PI*.7,b1=Math.PI*.3;c.lineCap='round';c.lineWidth=3;c.strokeStyle='#1c2a26';c.beginPath();c.arc(cx,cy,R-6,b1,b0);c.stroke();c.strokeStyle=fuel<15?(fl?'#ff4b3e':'#7a2a22'):fuel<30?'#ffb020':'#3ddc84';c.beginPath();c.arc(cx,cy,R-6,b0-(b0-b1)*fr0,b0);c.stroke();c.lineCap='butt';
-   cIc(c,bus.battery?'bolt':'fuel',cx-R*.2,cy+R*.82,R*.2,fuel<15?'#ff7a6e':'#8d9b96');c.font=`700 ${Math.max(7,R*.16)}px "Barlow Condensed",sans-serif`;c.fillStyle=fuel<15?'#ff7a6e':'#9fb5aa';c.fillText(Math.round(fuel)+'%',cx+R*.14,cy+R*.83)}
-  c.font=`800 ${Math.max(9,R*.24)}px "Barlow Condensed",sans-serif`;c.fillStyle='#e9f3ee';c.fillText(tr?Math.round(val)+'%':String(Math.round(val/10)*10),cx,cy+R*.36);c.font=`600 ${Math.max(6,R*.13)}px Barlow,sans-serif`;c.fillStyle='#7d8d87';c.fillText(tr?'ZUGKRAFT':'U/MIN',cx,cy+R*.56);
+   cIc(c,bus.battery?'bolt':'fuel',cx,cy+R*.84,R*.2,fuel<15?'#ff7a6e':'#6f8079')}
+  c.font=`800 ${Math.max(10,R*.3)}px "Barlow Condensed",sans-serif`;c.fillStyle='#e9f3ee';c.fillText(tr?Math.round(val)+'%':String(Math.round(val/50)*50),cx,cy+R*.38);c.font=`600 ${Math.max(6,R*.13)}px Barlow,sans-serif`;c.fillStyle='#7d8d87';c.fillText(tr?'ZUGKRAFT':'U/MIN',cx,cy+R*.56);
   {const A=ang(val),px=-Math.sin(A),py=Math.cos(A),tl=R-9;c.save();c.shadowColor='#ff8a1f';c.shadowBlur=8;c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(cx+Math.cos(A)*tl,cy+Math.sin(A)*tl);c.lineTo(cx+px*3.2-Math.cos(A)*8,cy+py*3.2-Math.sin(A)*8);c.lineTo(cx-px*3.2-Math.cos(A)*8,cy-py*3.2-Math.sin(A)*8);c.closePath();c.fill();c.restore();
    const hb=c.createRadialGradient(cx-1.5,cy-1.5,.5,cx,cy,6.5);hb.addColorStop(0,'#9aa5a1');hb.addColorStop(1,'#161c1a');c.fillStyle=hb;c.beginPath();c.arc(cx,cy,6.5,0,7);c.fill()}
-  {const gt=gear<0?'R':tr?'F':(auto?'D':'M')+gear,gw=R*.62,gh=R*.3,gx=cx-gw/2,gy=cy-R*.58;c.fillStyle=auto||tr?'#2a2405':'#06202e';c.strokeStyle=auto||tr?'#f6c70088':'#3cb8ff88';c.lineWidth=1;c.beginPath();c.roundRect?c.roundRect(gx,gy,gw,gh,gh/2):c.rect(gx,gy,gw,gh);c.fill();c.stroke();c.font=`800 ${Math.max(9,R*.24)}px "Barlow Condensed",sans-serif`;c.fillStyle=auto||tr?'#f6c700':'#5cc8ff';c.fillText(gt,cx,gy+gh/2+1)}
   // LCD
   const lx=cx+R+10,lw=W-lx-10;if(lw<60)return;const ly=8,lh=H-16;
   // Leuchten
@@ -2577,7 +2576,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=224,VERS='2.0.2 Beta',VNAME={220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=225,VERS='2.0.3 Beta',VNAME={220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+225:['Drehzahlmesser aufgeräumt: weniger Striche, große Digitalanzeige, Gang nur noch oben links.'],
 224:['Wälder, Felder und Seen nach echter Karte zwischen Friedrichshafen, Ravensburg, Tettnang, Markdorf und Lindau.','Altdorfer Wald zwischen Schlier, Unterankenreute, Baindt und Wolfegg.'],
 223:['Neuer Drehzahlmesser mit Farbzonen, Digitalanzeige und Tankbogen.','Eigene Symbole für Tank, Akku und Höhe.','Neuer Schalter zwischen Automatik und Manuell.'],
 222:['Neue Karte 1:1 nach OpenStreetMap: jede Stadt gibt es nur noch einmal, alle Linien fahren durch dieselben echten Orte.','Echte Häuser an ihren echten Plätzen.','Züge neigen sich in Kurven weicher (gedämpft).','Weichen für Züge: im IBIS-Gleisplan Abzweig oder Folgelinie vorab stellen (Taste X).','Neue Tank- und Schaltanzeige, Tankstand im Drehzahlmesser.'],
@@ -2640,7 +2640,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612151230;let updSeen=BUILD,updV='';
+const BUILD=202612151225;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
