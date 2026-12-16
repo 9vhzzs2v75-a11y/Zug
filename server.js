@@ -23,6 +23,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const srv = http.createServer((req, res) => {
   let u = '/';
   try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) {}
+  if (u === '/datenschutz' || u === '/nutzungsbedingungen') u = u + '.html';
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
   if (u === '/api/save' && req.method === 'POST') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 300000) req.destroy(); });
@@ -32,6 +33,13 @@ const srv = http.createServer((req, res) => {
     return;
   }
   if ((u === '/api/coop' || u === '/api/save') && req.method === 'POST' && rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
+  if ((u === '/api/gauth' || u === '/api/gsave' || u === '/api/gload') && req.method === 'POST') {
+    if (rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
+    let body = ''; req.on('data', d => { body += d; if (body.length > 600000) req.destroy(); });
+    req.on('end', async () => { let out; try { out = await gOp(u, JSON.parse(body)); } catch (e) { out = { err: 'Anmeldung fehlgeschlagen' }; }
+      res.writeHead(out.err ? 400 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(out)); });
+    return;
+  }
   if (u === '/api/coop' && req.method === 'POST') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 8000) req.destroy(); });
     req.on('end', () => { let out; try { out = coopOp(JSON.parse(body)); } catch (e) { out = { err: 'Ungültige Anfrage' }; }
@@ -70,6 +78,27 @@ srv.on('upgrade', (req, sock) => {
   sock.on('error', () => leave(c));
 });
 
+// Google-Anmeldung: Spielstand am Google-Konto
+const GCID = process.env.GOOGLE_CLIENT_ID || '686829781544-j7e8p0i1jeu3o3veatccgaubfa9app6d.apps.googleusercontent.com';
+const SESS = new Map();
+const https = require('https');
+function tokenInfo(t) { return new Promise((ok, no) => { https.get('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(t), r => { let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); r.statusCode === 200 ? ok(j) : no(j); } catch (e) { no(e); } }); }).on('error', no); }); }
+function sessGet(s) { if (typeof s !== 'string' || !/^[a-f0-9]{48}$/.test(s)) return null; if (SESS.has(s)) return SESS.get(s); try { const d = JSON.parse(fs.readFileSync(path.join(SDIR, 'sess-' + s + '.json'), 'utf8')); SESS.set(s, d); return d; } catch (e) { return null; } }
+function gFile(sub) { return path.join(SDIR, 'g-' + sub.replace(/[^0-9a-zA-Z]/g, '') + '.json'); }
+function gRead(sub) { try { return JSON.parse(fs.readFileSync(gFile(sub), 'utf8')); } catch (e) { return null; } }
+async function gOp(u, q) {
+  if (u === '/api/gauth') {
+    if (!q || typeof q.t !== 'string' || q.t.length > 4000) return { err: 'Kein Token' };
+    let i; try { i = await tokenInfo(q.t); } catch (e) { return { err: 'Google-Anmeldung ungültig' }; }
+    if (i.aud !== GCID || !/accounts\.google\.com$/.test(i.iss || '') || !i.sub || +i.exp * 1000 < Date.now()) return { err: 'Google-Anmeldung ungültig' };
+    const s = crypto.randomBytes(24).toString('hex'), d = { sub: String(i.sub), name: txt(i.given_name || i.name || 'Spieler', 30), at: Date.now() };
+    SESS.set(s, d); try { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(path.join(SDIR, 'sess-' + s + '.json'), JSON.stringify(d)); } catch (e) {}
+    const g = gRead(d.sub); return { s, name: d.name, d: g ? g.d : null, at: g ? g.at : 0 };
+  }
+  const se = sessGet(q && q.s); if (!se) return { err: 'Bitte neu mit Google anmelden', relog: 1 };
+  if (u === '/api/gsave') { if (typeof q.d !== 'string' || q.d.length > 500000 || !q.d.startsWith('BUS')) return { err: 'Spielstand ungültig' }; const at = Date.now(); try { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(gFile(se.sub), JSON.stringify({ d: q.d, at })); } catch (e) { return { err: 'Speichern fehlgeschlagen' }; } return { ok: 1, at }; }
+  const g = gRead(se.sub); return { d: g ? g.d : null, at: g ? g.at : 0, name: se.name };
+}
 // Schutz: max. 90 Schreib-Anfragen pro Minute und IP
 const RL = new Map();
 function rateHit(req) { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(); let e = RL.get(ip); if (!e || now - e.t > 60000) { e = { t: now, n: 0 }; RL.set(ip, e); } e.n++; if (RL.size > 5000) RL.clear(); return e.n > 90; }
