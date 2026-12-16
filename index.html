@@ -159,7 +159,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 3.0.1 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 3.1 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -941,7 +941,7 @@ void main(){vec3 n=normalize(vN);vec3 b=useTint>1.5?vC*tint:mix(vC,tint,useTint)
 float gls=1.-step(.03,distance(vC,vec3(.106,.157,.212)));float sh=shK>0.?shd():1.;
 float d;vec3 amb;if(hq>.5){if(dot(n,V)<0.)n=-n;d=clamp(dot(n,L)*.85+.15,0.,1.);amb=mix(vec3(.56,.58,.6),vec3(.68,.75,.86),n.y*.5+.5)*ambC;}else{d=abs(dot(n,L));amb=mix(vec3(.47,.5,.53),vec3(.66,.72,.8),abs(n.y))*ambC;}
 vec3 col=b*(amb*(1.-.3*(1.-sh))+d*sunC*sh);
-if(hq>.5){float sk=max(specK,gls*.9)*(1.-nite*.8);vec3 H=normalize(L+V);float sp=pow(max(dot(n,H),0.),gls>.5?90.:36.)*sk*sh;float fr=pow(1.-max(dot(n,V),0.),4.)*sk;col+=sp*sunC*1.3+fr*vec3(.62,.72,.84)*lk*.45;col=mix(col,vec3(.55,.66,.8)*lk,gls*.18*(1.-nite));}
+if(hq>.5){float sk=max(specK,gls*.9)*(1.-nite*.8);vec3 H=normalize(L+V);float sp=pow(max(dot(n,H),0.),gls>.5?90.:36.)*sk*sh;float fr=pow(1.-max(dot(n,V),0.),4.)*sk;col+=sp*sunC*1.3+fr*vec3(.62,.72,.84)*lk*.45;if(gls>.5){vec3 Rv=reflect(-V,n);vec3 env=mix(vec3(.2,.21,.2),mix(vec3(.78,.84,.9),vec3(.42,.58,.8),smoothstep(.05,.6,Rv.y)),smoothstep(-.12,.06,Rv.y))*lk;col=mix(col,env,.26*(1.-nite*.85));}}
 col=mix(col,b*lk,min(emis,1.));
 float g=step(1.02,max(b.r,max(b.g,b.b)));float wg=win*(1.-step(.03,distance(vC,vec3(.106,.157,.212))));col=mix(col,vec3(.8,.68,.46),wg*.58);col=mix(col,b,max(g*nite,step(1.5,emis)));col*=mulC;
 float f=clamp((distance(vW,cam)-fogN)/(fogF-fogN),0.,1.)*fogK;vec3 fc=fogC;if(hq>.5){float sd=pow(max(dot(normalize(vW-cam),L),0.),6.);fc+=sunC*.16*sd*(1.-nite);}col=mix(col,fc,f);
@@ -1047,6 +1047,9 @@ function busModelRaw(b,part,noW){const mb=new MB(),L=b.len,Hb=b.h,y0=.42,y1=y0+H
   for(let xx=xb-2;xx>xa+1;xx-=3.6){mb.box(xx-.45,xx+.45,y1+.09,y1+.17,-.35,.35,C('#c9cfd4'),0)}
   if(front){mb.box(.065,.09,y0+.62,y0+.8,-.35,.35,C('#f2f2ee'),0);for(const zs of[-1,1])mb.box(-.03,.035,y0+.32,y0+.42,zs*.52,zs*.74,GLOW('#ffd9a0',1.3),0)}
   if(rear){for(const zs of[-1,1]){mb.box(xa-.07,xa-.045,y0+.95,y0+1.15,zs*.95,zs*1.18,GLOW('#ff2a1c',1.15),0);mb.box(xa-.07,xa-.045,y0+.72,y0+.86,zs*.95,zs*1.18,GLOW('#ffa31a',1.2),0);mb.box(xa-.07,xa-.045,y0+.58,y0+.68,zs*.95,zs*1.18,C('#e9ecef'),0)}mb.box(xa-.1,xa-.08,y1-.55,y1-.25,-.75,.75,GLOW('#ffa31a',1.3),0)}
+  if(front){for(const zs of[-1,1]){mb.box(-.01,.045,y0+.5,y0+.54,zs*.7,zs*1.16,GLOW('#eaf6ff',1.6),0);mb.box(-.01,.05,y0+.49,y0+.55,zs*1.16,zs*1.2,dark,0)}mb.box(-.01,.04,y1-.36,y1-.31,-1.22,1.22,dark,0);mb.box(-1.4,-1.33,y1+.09,y1+.4,.42,.47,dark,0);mb.box(-1.5,-1.23,y1+.38,y1+.42,.38,.51,dark,0)}
+  if(rear){mb.box(xa-.06,xa+.01,y0-.05,y0+.18,-wd-.03,wd+.03,dark,0);for(const zs of[-1,1])mb.box(xa-.08,xa-.04,y0+.06,y0+.12,zs*.95,zs*1.15,GLOW('#ff2a1c',.9),0)}
+  if(!b.dd&&Hb-rows[rows.length-1][1]>.2){for(const zs of[-1,1])mb.box(xa+.02,xb-.02,y1-.07,y1-.02,zs>0?wd:-wd-.012,zs>0?wd+.012:-wd,dark,0)}
   if(!noW)for(const ax of b.axles){if(-ax<xa||-ax>xb)continue;for(const zs of[-1,1])mb.wheel(-ax,.5,zs*(wd-.1),.5,.34,C('#141619'),C('#a9b1b9'))}
   return mb.v}
 const busModel=(b,part)=>upl(busModelRaw(b,part,1));let WHL=null,WANG=0;
@@ -2941,7 +2944,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=301,VERS='3.0.1 Beta',VNAME={301:'3.0.1',300:'3.0',260:'2.9',254:'2.8.2',253:'2.8.1',252:'2.8',251:'2.7.1',250:'2.7',245:'2.6.5',243:'2.6.3',242:'2.6.2',241:'2.6.1',240:'2.6',233:'2.5.2',232:'2.5.1',231:'2.5',230:'2.4',229:'2.3',228:'2.2',227:'2.1',226:'2.0.4',225:'2.0.3',224:'2.0.2',223:'2.0.1',222:'2.0',221:'1.11.11',220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=310,VERS='3.1 Beta',VNAME={310:'3.1',301:'3.0.1',300:'3.0',260:'2.9',254:'2.8.2',253:'2.8.1',252:'2.8',251:'2.7.1',250:'2.7',245:'2.6.5',243:'2.6.3',242:'2.6.2',241:'2.6.1',240:'2.6',233:'2.5.2',232:'2.5.1',231:'2.5',230:'2.4',229:'2.3',228:'2.2',227:'2.1',226:'2.0.4',225:'2.0.3',224:'2.0.2',223:'2.0.1',222:'2.0',221:'1.11.11',220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+310:['Fahrzeuge aufgewertet: Scheiben spiegeln jetzt Himmel und Umgebung','Busse: LED-Tagfahrlicht, Antenne, Dachkante, hintere Stoßstange mit Nebelleuchten','Grafikfehler an Bussen behoben (Türen, Spiegel, Kanten)'],
 301:['DLC-Intro und DLC-Hinweise entfernt – Cargo ist jetzt einfach Teil des Spiels.','Grafikfehler am Bus behoben: kein Flimmern mehr an Frontscheibe und Heck, Türen nicht mehr über den Reifen.','Fenster leuchten nachts weicher statt grell-gelb.','Viel weniger Kurven-Schilder: Kurven werden zusammengefasst, nur noch ein Schild pro echter Kurve.'],
 300:['Neuer Einstieg: kurze Übungsfahrt für neue Spieler, Schritt für Schritt.','Neue Firmen schalten Inhalte nach und nach frei: Zug ab Level 3, Cargo ab 6, Rangliste ab 2, Personal ab 4, Freunde & Verbund ab 5, Börse ab 8, weitere Linien Level für Level. Bestehende Firmen behalten alles.','Aufgeräumtes Startmenü für Einsteiger.','Neues Logo und App-Symbol.','Mit Google anmelden – oder weiter mit Spielstand-Schlüssel.'],
 260:['Mit Google anmelden: Dein Spielstand wird automatisch in deinem Google-Konto gespeichert – auf jedem Gerät einfach anmelden und weiterspielen.','Der Spielstand-Schlüssel funktioniert weiterhin.'],
@@ -3024,7 +3028,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612162205;let updSeen=BUILD,updV='';
+const BUILD=202612162330;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
