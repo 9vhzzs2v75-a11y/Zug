@@ -19,7 +19,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-
 button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><style id="pbar25">
+</style><style id="lever26">#lever .ln{position:absolute;left:22px;right:22px;height:2px;background:rgba(255,255,255,.22);transform:translateY(-50%);border-radius:1px}#lever .ln.z{left:14px;right:14px;height:3px;background:rgba(255,255,255,.5)}
+#lever .lz{left:auto;right:5px;font-size:10px!important}
+#lever .lh{transition:top .09s cubic-bezier(.3,1.6,.5,1),background .15s}#lever .lh.f{background:linear-gradient(#b8f5cf,#3ddc84)}#lever .lh.b{background:linear-gradient(#ffc4bd,#ff5a4a)}#lever .lh.pop{animation:lvPop .16s ease-out}
+@keyframes lvPop{0%{transform:translateY(-50%) scale(1.12)}100%{transform:translateY(-50%) scale(1)}}
+</style>
+<style id="pbar25">
 #pBar{position:fixed;z-index:30;display:flex;gap:4px;pointer-events:auto}#pBar[hidden],#pBar button[hidden]{display:none!important}
 #pBar button{position:relative;display:grid;place-items:center;width:44px;height:34px;padding:0;border-radius:11px 11px 3px 3px;border:1px solid rgba(255,255,255,.1);border-bottom:0;background:linear-gradient(180deg,#27312e,#121816);color:#cfdcd6;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -2px 10px rgba(0,0,0,.25);transition:background .2s,color .2s,transform .1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #pBar button:active{transform:translateY(2px)}
@@ -134,7 +139,7 @@ h1{font:700 clamp(26px,5.5vw,42px)/1.05 "Barlow Condensed",sans-serif;margin:0}
 .sub{margin:2px 0 0;color:var(--mute);font-size:15px}
 </style>
 <div class="wrap">
-<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.6.2 Beta</button></h1></header>
+<header><h1>RegioDrive <span class="beta">BETA</span> <button class="ver" id="verB" type="button">Version 2.6.3 Beta</button></h1></header>
 
 <style>
 .box{position:relative;height:clamp(290px,56vh,640px);border-radius:16px;overflow:hidden;background:#c9dbe9;border:3px solid var(--line)}
@@ -504,7 +509,7 @@ const EMO=/(?:[\u{1F000}-\u{1FAFF}]|[\u2600-\u2604\u2614\u2615\u267F\u26A0-\u26F
 document.querySelectorAll('[data-ic]').forEach(e=>{e.outerHTML=icn(e.dataset.ic)});
 
 /* ===== Mehrspieler 2.4: echter Verkehr, Firmenverbund, Freunde ===== */
-var MPW=null,MPCD=0,COOP=null,COOPV='',COOPT=0,FRON=new Set();
+var LVA=null,LVBR=null,MPW=null,MPCD=0,COOP=null,COOPV='',COOPT=0,FRON=new Set();
 function mpTraffic(dt){MPW=null;MPCD=Math.max(0,MPCD-dt);if(st!=='play'||!ghosts.size||RT.xfer)return;let best=null,bg=1e9;
   for(const g of ghosts.values()){if(g.st!=='play'||g.rt!==RT.id||!BUSES[g.bt])continue;if(!RT.rail&&(g.x<0)!==(x<0))continue;if(!RT.rail&&Math.abs(g.x-x)>2.6)continue;
     const gl=BUSES[g.bt].len||12,gs=g.cs!=null?g.cs:g.s,gap=gs-gl-s;if(gap>-gl*.6&&gap<bg){bg=gap;best=g}}
@@ -582,14 +587,15 @@ setTimeout(()=>{/* ===== Leitstand-Design ===== */
  document.addEventListener('fullscreenchange',fsFix);document.addEventListener('webkitfullscreenchange',fsFix);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{try{resize()}catch(e){}PB.__t=0});addEventListener('orientationchange',fsFix);
 
  const cl=document.getElementById('clu');if(typeof drawClu==='function'){const d0=drawClu;drawClu=function(tx,sub,col,q){const r=d0.apply(this,arguments);if(cl){cl.classList.toggle('wR',col==='red');cl.classList.toggle('wY',col==='yellow')}return r}}
- const lv=document.createElement('div');lv.id='lever';lv.hidden=true;lv.innerHTML='<div class="lt"></div><span class="lz" style="top:10px">FAHRT</span><span class="lz" style="top:50%;transform:translateY(-50%)">0</span><span class="lz" style="bottom:10px">BREMSE</span><div class="lh">0</div>';document.body.appendChild(lv);
- let LV=0,drag=false;const lh=lv.querySelector('.lh');const lvSet=y=>{const r=lv.getBoundingClientRect(),u=Math.max(-1,Math.min(1,1-2*(y-r.top-14)/(r.height-28)));LV=Math.abs(u)<.18?0:u;lvApply()};
- const lvApply=()=>{const r=lv.getBoundingClientRect();lh.style.top=(14+(1-LV)/2*(r.height-28))+'px';lh.textContent=LV>0?'F'+Math.ceil(LV*4):LV<0?'B'+Math.ceil(-LV*4):'0';const g=LV>0,b=LV<0;if(typeof gas!=='undefined'){gas=g;brake=b}document.getElementById('gas').classList.toggle('on',g);document.getElementById('brk').classList.toggle('on',b)};
- lv.addEventListener('pointerdown',e=>{e.preventDefault();drag=true;lv.setPointerCapture(e.pointerId);lvSet(e.clientY)});lv.addEventListener('pointermove',e=>{if(drag)lvSet(e.clientY)});lv.addEventListener('pointerup',()=>{drag=false});
+ const lv=document.createElement('div');lv.id='lever';lv.hidden=true;{let h='<div class="lt"></div>';for(let k=4;k>=-4;k--){const f=(4-k)/8;h+=`<i class="ln${k===0?' z':''}" style="top:calc(14px + ${f} * (100% - 28px))"></i><span class="lz" style="top:calc(14px + ${f} * (100% - 28px));transform:translateY(-50%)">${k>0?'F'+k:k<0?'B'+(-k):'0'}</span>`}lv.innerHTML=h+'<div class="lh"><b>0</b></div>'}document.body.appendChild(lv);
+ let LV=0,drag=false;const lh=lv.querySelector('.lh');
+ const lvSet=y=>{const r=lv.getBoundingClientRect(),u=Math.max(-1,Math.min(1,1-2*(y-r.top-14)/(r.height-28))),k=Math.round(u*4);if(k!==LV){LV=k;try{sfx('tick')}catch(e){}try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}lh.classList.remove('pop');void lh.offsetWidth;lh.classList.add('pop')}lvApply()};
+ const lvApply=()=>{const r=lv.getBoundingClientRect();lh.style.top=(14+(4-LV)/8*(r.height-28))+'px';lh.firstChild.textContent=LV>0?'F'+LV:LV<0?'B'+(-LV):'0';lh.className='lh'+(LV>0?' f':LV<0?' b':'')+(lh.classList.contains('pop')?' pop':'');const g=LV>0,b=LV<0;if(typeof gas!=='undefined'){gas=g;brake=b}LVA=g?LV/4:null;LVBR=b?-LV/4:null;document.getElementById('gas').classList.toggle('on',g);document.getElementById('brk').classList.toggle('on',b)};
+ lv.addEventListener('pointerdown',e=>{e.preventDefault();drag=true;lv.setPointerCapture(e.pointerId);lvSet(e.clientY)});lv.addEventListener('pointermove',e=>{if(drag)lvSet(e.clientY)});lv.addEventListener('pointerup',()=>{drag=false});lv.addEventListener('pointercancel',()=>{drag=false});
  setInterval(()=>{try{
    const tr=typeof bus!=='undefined'&&bus&&bus.train,play=st==='play';let m='m-bus';if(play){m=tr?(CG?'m-cargo':'m-zug'):(RT&&RT.WATER?'m-ferry':'m-bus')}else{const p=document.querySelector('#modeSel [aria-pressed=true]');m=['m-bus','m-zug','m-cargo'][p?+p.dataset.m:0]}
    for(const c of['m-bus','m-zug','m-cargo','m-ferry'])document.body.classList.toggle(c,c===m);
-   const on=play&&tr&&!paused;lv.hidden=!on;if(on&&(!lv.__t||Date.now()-lv.__t>1500)){lv.__t=Date.now();const g=document.getElementById('gas').getBoundingClientRect(),b=document.getElementById('brk').getBoundingClientRect();if(g.width){const L=Math.min(g.left,b.left),R=Math.max(g.right,b.right),T=Math.min(g.top,b.top)-80,B=Math.max(g.bottom,b.bottom);lv.style.left=Math.round((L+R)/2-60)+'px';lv.style.top=Math.round(T)+'px';lv.style.height=Math.round(B-T)+'px'}if(!drag&&LV!==0)lvApply();if(!drag&&LV===0)lvApply()}else if(LV!==0){LV=0}
+   const on=play&&tr&&!paused;lv.hidden=!on;if(on&&(!lv.__t||Date.now()-lv.__t>1500)){lv.__t=Date.now();const g=document.getElementById('gas').getBoundingClientRect(),b=document.getElementById('brk').getBoundingClientRect();if(g.width){const L=Math.min(g.left,b.left),R=Math.max(g.right,b.right),T=Math.min(g.top,b.top)-80,B=Math.max(g.bottom,b.bottom);lv.style.left=Math.round((L+R)/2-60)+'px';lv.style.top=Math.round(T)+'px';lv.style.height=Math.round(B-T)+'px'}if(!drag)lvApply()}else if(!on&&(LV!==0||LVA!=null||LVBR!=null)){LV=0;LVA=LVBR=null}if(on&&LV!==0&&(gas!==(LV>0)||brake!==(LV<0)||LVA!==(LV>0?LV/4:null))){gas=LV>0;brake=LV<0;LVA=LV>0?LV/4:null;LVBR=LV<0?-LV/4:null}
    const T=null;if(T){T.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===IBV);if(b.dataset.v==='s')b.hidden=!tr})}
  }catch(_){}},250)
 }catch(e){console.log('leitstand',e)}})();},0);
@@ -2361,7 +2367,7 @@ function walk(a,b,c,out){const P=Wp(a[0],a[1],0),Q=Wp(b[0],b[1],0);walkers.push(
 function update(dt){t+=dt;if(ferTick(dt)){for(const w of walkers)w.t+=dt;return}for(const w of walkers){w.t+=dt;if(w.t>=w.dur){w.fade=(w.fade||0)+dt;if(w.fade>(w.out?1.6:.25))w.done=true}}walkers=walkers.filter(w=>!w.done);dOpen=Math.max(0,Math.min(1,dOpen+(doors?1:-1)*dt*2.2));
   const load=pax/bus.cap,blocked=doors||dOpen>0,stn=atStation(s);if(gas&&blocked)note('door','Erst die Türen schließen!');
   if(cruise&&(brake||blocked||zwang||fuel<=0||gear<0)){cruise=0;if(brake)toast('Tempomat aus')}const spC=Math.abs(v),ctT=cruise&&!gas?Math.max(0,Math.min(1,(cruise-spC)*.9+.3)):0,cbT=cruise&&!gas?Math.max(0,Math.min(.35,(spC-cruise-1)*.2)):0;
-  thr+=((gas&&!blocked&&fuel>0&&!zwang?1:ctT)-thr)*Math.min(1,dt*2.5);brk+=((brake||(zwang&&bus.train)?1:cbT)-brk)*Math.min(1,dt*(brake||zwang?3.5:6));
+  thr+=((gas&&!blocked&&fuel>0&&!zwang?(bus.train&&LVA!=null?LVA:1):ctT)-thr)*Math.min(1,dt*2.5);brk+=((zwang&&bus.train?1:brake?(bus.train&&LVBR!=null?LVBR:1):cbT)-brk)*Math.min(1,dt*(brake||zwang?3.5:6));
   GRIP=GRIP0*evGrip();const slope=(hillAt(s+3)-hillAt(s-3))/6,dv=gear<0?-1:1,sp0=Math.abs(v),kmh0=sp0*3.6,gs=bus.vmax/90;
   if(bus.train){if(gear>0)gear=1}else if(gear>0&&auto&&shiftT<=0){const r0=kmh0/(GTOP[gear]*gs);if(r0>.86&&gear<5){gear++;shiftT=.3}else if(r0<.3&&gear>1){gear--;shiftT=.2}}
   const gt=gear>0?GTOP[gear]*gs:9,rn=kmh0/gt;rpm+=((fuel>0?750+Math.min(1.04,rn)*1650+thr*(rn<.2?450:0):0)-rpm)*Math.min(1,dt*6);
@@ -2832,7 +2838,8 @@ setTimeout(()=>{$('inV').textContent=`Version ${VERS} · ${ROUTES.length} Linien
 
 
 /* Versionen und Update-Mitteilungen */
-const VER=242,VERS='2.6.2 Beta',VNAME={242:'2.6.2',241:'2.6.1',240:'2.6',233:'2.5.2',232:'2.5.1',231:'2.5',230:'2.4',229:'2.3',228:'2.2',227:'2.1',226:'2.0.4',225:'2.0.3',224:'2.0.2',223:'2.0.1',222:'2.0',221:'1.11.11',220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+const VER=243,VERS='2.6.3 Beta',VNAME={243:'2.6.3',242:'2.6.2',241:'2.6.1',240:'2.6',233:'2.5.2',232:'2.5.1',231:'2.5',230:'2.4',229:'2.3',228:'2.2',227:'2.1',226:'2.0.4',225:'2.0.3',224:'2.0.2',223:'2.0.1',222:'2.0',221:'1.11.11',220:'1.11.10',219:'1.11.9',218:'1.11.8',217:'1.11.7',216:'1.11.6',215:'1.11.5',214:'1.11.4',213:'1.11.3',212:'1.11.2',211:'1.11.1',210:'1.11',209:'1.10.9',208:'1.10.8',207:'1.10.7',206:'1.10.6',205:'1.10.5',100:'1.0',110:'1.1',120:'1.2',121:'1.2.1',122:'1.2.2',130:'1.3',131:'1.3.1',132:'1.3.2',140:'1.4',141:'1.4.1',142:'1.4.2',143:'1.4.3',150:'1.5',160:'1.6',161:'1.6.1',162:'1.6.2',170:'1.7',171:'1.7.1',180:'1.8',181:'1.8.1',182:'1.8.2',183:'1.8.3',184:'1.8.4',185:'1.8.5',190:'1.9',191:'1.9.1',192:'1.9.2 Beta',193:'1.9.3 Beta',194:'1.9.4 Beta',195:'1.9.5 Beta',196:'1.9.6 Beta',197:'1.9.7 Beta',198:'1.9.8 Beta',200:'1.10 Beta',201:'1.10.1 Beta',202:'1.10.2 Beta',203:'1.10.3 Beta',204:'1.10.4 Beta'},CHANGES={
+243:['Fahrschalter im Zug rastet jetzt in Stufen ein: B4 bis B1, 0, F1 bis F4 – mit Klick und Vibration.','Die Stufe bestimmt die Zugkraft bzw. Bremskraft: F1 fährt sanft an, F4 volle Kraft.'],
 242:['Bremsfunken jetzt orange und deutlich mehr – je stärker die Bremsung, desto mehr Funken.','Stellwerk zeigt beim Zug voraus Tempo und ob er sich entfernt, hält oder du aufholst.'],
 241:['iPad Home-Bildschirm-App: Statusleiste jetzt schwarz statt durchsichtig – damit verschwindet der Balken unten.'],
 240:['Neue Fahrzeuge im Verkehr: Polizei, Krankenwagen, Feuerwehr, Müllwagen, Sattelzug, Paketwagen, SUV und Sportwagen.','Moderne Gebäude mit Glasfassaden, Flachdächern, Technik und Solaranlagen.','Neue Grafikstufe Ultra: höhere Auflösung, mehr Sichtweite, feinere Schatten – nur wer sie wählt, für alle anderen bleibt alles gleich schnell.'],
@@ -2907,7 +2914,7 @@ function showUpd(v=VER,force){if(!force&&Date.now()<1796802300000)return;const s
   if(!L.children.length)return;$('updOv').hidden=false;$('updOk').onclick=()=>{$('updOv').hidden=true;try{localStorage.setItem('bus-ver2',VER)}catch(e){}}}
 $('verB').onclick=()=>showUpd(VER,true);
 setTimeout(()=>{if(!INTRO)showUpd()},900);if(window.FRESET)setTimeout(()=>toast('Neustart mit RegioDrive 1.10: Alle Firmen wurden zurückgesetzt. Gründe dein Unternehmen neu!','good'),2500);
-const BUILD=202612161240;let updSeen=BUILD,updV='';
+const BUILD=202612161250;let updSeen=BUILD,updV='';
 function updGo(){saveFirm&&firm&&saveFirm();location.replace(location.pathname+'?v='+updSeen)}
 async function updCheck(){if(!/^https?:$/.test(location.protocol)||document.hidden)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const tx=await r.text(),mb=tx.match(/const BUILD=(\d+)/),m=tx.match(/const VER=(\d+)/),m2=tx.match(/VERS='([^']+)'/);const nb=mb?+mb[1]:(m&&+m[1]>VER?BUILD+1:0);
   if(nb>BUILD&&nb>=updSeen&&!updV){updSeen=nb;updV=m2?m2[1]:'';const b=$('newVerB');b.innerHTML=icn('spark')+`Update ${updV} – tippen zum Laden`;b.hidden=false;$('pUpd').hidden=false;$('pUpd').innerHTML=icn('spark')+`Update ${updV} jetzt laden`;sfx&&sfx('radio');toast('Ein Update ist da! Tippe oben auf den gelben Knopf.','good');if(st!=='play')setTimeout(()=>{if(st!=='play')updGo()},2500)}}catch(e){}}
