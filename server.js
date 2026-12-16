@@ -31,6 +31,12 @@ const srv = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":1}'); } catch (e) { res.writeHead(400); res.end('{}'); } });
     return;
   }
+  if (u === '/api/coop' && req.method === 'POST') {
+    let body = ''; req.on('data', d => { body += d; if (body.length > 8000) req.destroy(); });
+    req.on('end', () => { let out; try { out = coopOp(JSON.parse(body)); } catch (e) { out = { err: 'Ungültige Anfrage' }; }
+      res.writeHead(out.err ? 400 : 200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(out)); });
+    return;
+  }
   if (u === '/api/load') {
     const k = String(new URL(req.url, 'http://x').searchParams.get('k') || '');
     let d = /^[a-z0-9]{10}$/.test(k) ? SAVES.get(k) : null;
@@ -62,6 +68,51 @@ srv.on('upgrade', (req, sock) => {
   sock.on('close', () => leave(c));
   sock.on('error', () => leave(c));
 });
+
+// Firmenverbund: gemeinsame Kasse, Mitglieder, geteilter Fuhrpark
+const COOPS = new Map();
+const okId = v => typeof v === 'string' && /^[a-z0-9]{6,12}$/.test(v);
+const okC = v => typeof v === 'string' && /^[A-Z0-9]{6}$/.test(v);
+const txt = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+function coopGet(c) { if (COOPS.has(c)) return COOPS.get(c); try { const d = JSON.parse(fs.readFileSync(path.join(SDIR, 'coop-' + c + '.json'), 'utf8')); COOPS.set(c, d); return d; } catch (e) { return null; } }
+function coopPut(c, d) { COOPS.set(c, d); try { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(path.join(SDIR, 'coop-' + c + '.json'), JSON.stringify(d)); } catch (e) {} }
+function coopLog(d, fn, a, t) { d.log.unshift({ at: Date.now(), fn, a, t }); d.log.length = Math.min(d.log.length, 30); }
+function coopOp(q) {
+  if (!q || !okId(q.fid)) return { err: 'Keine Firma' };
+  const fn = txt(q.fn, 24) || 'Firma', lv = Math.max(1, Math.min(99, q.lv | 0));
+  if (q.op === 'new') {
+    let c; do { c = crypto.randomBytes(6).toString('base64').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 6); } while (c.length < 6 || coopGet(c));
+    const d = { c, n: txt(q.n, 28) || fn + ' Verbund', own: q.fid, k: 0, m: {}, v: {}, log: [], at: Date.now() };
+    d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'gegründet'); coopPut(c, d); return { d };
+  }
+  if (!okC(q.c)) return { err: 'Code ungültig' };
+  const d = coopGet(q.c); if (!d) return { err: 'Verbund nicht gefunden' };
+  const mem = d.m[q.fid];
+  if (q.op === 'join') {
+    if (!mem) { if (Object.keys(d.m).length >= 12) return { err: 'Verbund ist voll (12)' }; d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'beigetreten'); }
+    else Object.assign(mem, { fn, lv, at: Date.now() });
+    coopPut(q.c, d); return { d };
+  }
+  if (!mem) return { err: 'Du bist nicht (mehr) im Verbund', out: 1 };
+  Object.assign(mem, { fn, lv, at: Date.now() });
+  if (q.op === 'get') { return { d }; }
+  if (q.op === 'pay') {
+    const a = Math.round(+q.a || 0); if (!a || Math.abs(a) > 1e7) return { err: 'Betrag ungültig' };
+    if (a < 0 && d.k + a < 0) return { err: 'Zu wenig in der Kasse' };
+    d.k += a; coopLog(d, fn, a, q.auto ? 'Schicht-Bonus' : a > 0 ? 'eingezahlt' : 'ausgezahlt'); coopPut(q.c, d); return { d, ok: a };
+  }
+  if (q.op === 'veh') {
+    const L = Array.isArray(q.v) ? q.v.filter(x => typeof x === 'string').map(x => txt(x, 32)).slice(0, 40) : [];
+    if (L.length) d.v[q.fid] = L; else delete d.v[q.fid]; coopPut(q.c, d); return { d };
+  }
+  if (q.op === 'leave' || q.op === 'kick') {
+    const who = q.op === 'kick' ? q.who : q.fid; if (q.op === 'kick' && d.own !== q.fid) return { err: 'Nur der Gründer darf entfernen' };
+    if (!d.m[who]) return { d }; coopLog(d, d.m[who].fn, 0, q.op === 'kick' ? 'entfernt' : 'ausgetreten'); delete d.m[who]; delete d.v[who];
+    if (d.own === who) d.own = Object.keys(d.m)[0] || '';
+    coopPut(q.c, d); return { d, left: who === q.fid };
+  }
+  return { err: 'Unbekannt' };
+}
 
 function frame(data, op = 1) {
   const p = Buffer.isBuffer(data) ? data : Buffer.from(data);
