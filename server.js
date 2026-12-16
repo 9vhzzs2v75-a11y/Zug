@@ -31,6 +31,7 @@ const srv = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":1}'); } catch (e) { res.writeHead(400); res.end('{}'); } });
     return;
   }
+  if ((u === '/api/coop' || u === '/api/save') && req.method === 'POST' && rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
   if (u === '/api/coop' && req.method === 'POST') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 8000) req.destroy(); });
     req.on('end', () => { let out; try { out = coopOp(JSON.parse(body)); } catch (e) { out = { err: 'Ungültige Anfrage' }; }
@@ -69,6 +70,9 @@ srv.on('upgrade', (req, sock) => {
   sock.on('error', () => leave(c));
 });
 
+// Schutz: max. 90 Schreib-Anfragen pro Minute und IP
+const RL = new Map();
+function rateHit(req) { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(); let e = RL.get(ip); if (!e || now - e.t > 60000) { e = { t: now, n: 0 }; RL.set(ip, e); } e.n++; if (RL.size > 5000) RL.clear(); return e.n > 90; }
 // Firmenverbund: gemeinsame Kasse, Mitglieder, geteilter Fuhrpark
 const COOPS = new Map();
 const okId = v => typeof v === 'string' && /^[a-z0-9]{6,12}$/.test(v);
@@ -86,7 +90,15 @@ function coopOp(q) {
     d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'gegründet'); coopPut(c, d); return { d };
   }
   if (!okC(q.c)) return { err: 'Code ungültig' };
-  const d = coopGet(q.c); if (!d) return { err: 'Verbund nicht gefunden' };
+  let d = coopGet(q.c);
+  if (!d && q.op === 'restore' && q.d && typeof q.d === 'object' && q.d.m && q.d.m[q.fid]) {
+    const r = q.d, m = {}, v = {};
+    for (const [f, x] of Object.entries(r.m).slice(0, 12)) if (okId(f) && x) m[f] = { fn: txt(x.fn, 24) || 'Firma', lv: Math.max(1, Math.min(99, x.lv | 0)), at: +x.at || Date.now() };
+    for (const [f, L] of Object.entries(r.v || {})) if (m[f] && Array.isArray(L)) v[f] = L.filter(z => typeof z === 'string').map(z => txt(z, 32)).slice(0, 40);
+    d = { c: q.c, n: txt(r.n, 28) || 'Verbund', own: okId(r.own) && m[r.own] ? r.own : q.fid, k: Math.max(0, Math.min(1e8, Math.round(+r.k || 0))), m, v, log: [], at: +r.at || Date.now() };
+    coopLog(d, fn, 0, 'nach Server-Neustart wiederhergestellt'); coopPut(q.c, d); return { d };
+  }
+  if (!d) return { err: 'Verbund nicht gefunden', lost: 1 };
   const mem = d.m[q.fid];
   if (q.op === 'join') {
     if (!mem) { if (Object.keys(d.m).length >= 12) return { err: 'Verbund ist voll (12)' }; d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'beigetreten'); }
@@ -99,6 +111,8 @@ function coopOp(q) {
   if (q.op === 'pay') {
     const a = Math.round(+q.a || 0); if (!a || Math.abs(a) > 1e7) return { err: 'Betrag ungültig' };
     if (a < 0 && d.k + a < 0) return { err: 'Zu wenig in der Kasse' };
+    if (q.auto && (a < 0 || a > 25000)) return { err: 'Bonus ungültig' };
+    if (a < 0) { const day = Math.floor(Date.now() / 864e5); d.wd = d.wd || {}; const w = d.wd[q.fid] && d.wd[q.fid].day === day ? d.wd[q.fid] : { day, sum: 0 }; const cap = Math.max(5000, Math.round(d.k * .25)); if (w.sum - a > cap) return { err: `Tageslimit: heute noch höchstens ${Math.max(0, cap - w.sum)} € auszahlen` }; w.sum -= a; d.wd[q.fid] = w; }
     d.k += a; coopLog(d, fn, a, q.auto ? 'Schicht-Bonus' : a > 0 ? 'eingezahlt' : 'ausgezahlt'); coopPut(q.c, d); return { d, ok: a };
   }
   if (q.op === 'veh') {
