@@ -10,6 +10,8 @@ const OPEN = !process.argv.includes('--no-browser') && !CLOUD;
 const DIR = __dirname;
 const rooms = new Map();
 const SAVES = new Map(), SDIR = path.join(process.env.SAVE_DIR || __dirname, 'saves');
+const EPOCH = '4';
+try { fs.mkdirSync(SDIR, { recursive: true }); const ef = path.join(SDIR, 'epoch.txt'); let cur = ''; try { cur = fs.readFileSync(ef, 'utf8').trim(); } catch (e) {} if (cur !== EPOCH) { let n = 0; for (const f of fs.readdirSync(SDIR)) if (/^[a-z0-9]{10}\.txt$|^coop-.*\.json$|^g-.*\.json$/.test(f)) { try { fs.unlinkSync(path.join(SDIR, f)); n++; } catch (e) {} } fs.writeFileSync(ef, EPOCH); console.log('  Neustart (Epoche ' + EPOCH + '): ' + n + ' Spielstände gelöscht'); } } catch (e) { console.log('  Epoche-Prüfung fehlgeschlagen', e.message); }
 const online = () => [...rooms.values()].reduce((a, r) => a + r.size, 0);
 
 function lanUrls() {
