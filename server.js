@@ -22,11 +22,21 @@ function lanUrls() {
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+// Sicherheits-Header für jede Antwort
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; font-src 'self' data:; connect-src 'self' ws: wss: https://accounts.google.com; frame-src https://accounts.google.com; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+function secHead(res) { res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin'); res.setHeader('X-Frame-Options', 'SAMEORIGIN'); res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'); res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups'); res.setHeader('Content-Security-Policy', CSP); if (CLOUD) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains'); }
+// Nur diese Dateien werden ausgeliefert (keine Spielstände, kein Server-Code, keine Konfiguration)
+const PUB = new Set(['/index.html', '/datenschutz.html', '/nutzungsbedingungen.html', '/impressum.html', '/manifest.json', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/icon-1024.png', '/favicon.ico']);
+const badOrigin = req => { const o = req.headers.origin; if (!o) return false; try { return new URL(o).host !== req.headers.host; } catch (e) { return true; } };
 const srv = http.createServer((req, res) => {
+  secHead(res);
   let u = '/';
   try { u = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) {}
   if (u === '/datenschutz' || u === '/nutzungsbedingungen') u = u + '.html';
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
+  if (u.startsWith('/api/') && req.method === 'POST' && badOrigin(req)) { res.writeHead(403, { 'content-type': 'application/json' }); return res.end('{"err":"Nicht erlaubt"}'); }
+  if ((u === '/api/coop' || u === '/api/save') && req.method === 'POST' && rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
+  if (u === '/api/load' && rateHit(req, 120)) { res.writeHead(429, { 'content-type': 'application/json' }); return res.end('{}'); }
   if (u === '/api/save' && req.method === 'POST') {
     let body = ''; req.on('data', d => { body += d; if (body.length > 300000) req.destroy(); });
     req.on('end', () => { try { const j = JSON.parse(body); if (!/^[a-z0-9]{10}$/.test(j.k) || typeof j.d !== 'string' || !j.d.startsWith('BUS1:') || j.d.length > 250000) throw 0;
@@ -34,7 +44,6 @@ const srv = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'application/json' }); res.end('{"ok":1}'); } catch (e) { res.writeHead(400); res.end('{}'); } });
     return;
   }
-  if ((u === '/api/coop' || u === '/api/save') && req.method === 'POST' && rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
   if ((u === '/api/gauth' || u === '/api/gsave' || u === '/api/gload') && req.method === 'POST') {
     if (rateHit(req)) { res.writeHead(429, { 'content-type': 'application/json' }); res.end('{"err":"Zu viele Anfragen, kurz warten."}'); return; }
     let body = ''; req.on('data', d => { body += d; if (body.length > 600000) req.destroy(); });
@@ -59,8 +68,10 @@ const srv = http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     return res.end(JSON.stringify({ bus: 1, urls: CLOUD ? [] : lanUrls(), online: online() }));
   }
-  const file = path.normalize(path.join(DIR, u === '/' ? 'index.html' : u));
-  if (!file.startsWith(DIR) || !/\.(html|js|json|png|ico|txt)$/.test(file) || path.basename(file) === 'server.js') { res.writeHead(404); return res.end('Nicht gefunden'); }
+  if (u === '/impressum') u = '/impressum.html';
+  const pu = u === '/' ? '/index.html' : u;
+  if (!PUB.has(pu)) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Nicht gefunden'); }
+  const file = path.join(DIR, pu.slice(1));
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404); return res.end('Nicht gefunden'); }
     res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' });
@@ -68,7 +79,12 @@ const srv = http.createServer((req, res) => {
   });
 });
 
+const WSIP = new Map();
 srv.on('upgrade', (req, sock) => {
+  const ip = ipOf(req); if ((WSIP.get(ip) || 0) >= 8) { sock.destroy(); return; }
+  if (badOrigin(req)) { sock.destroy(); return; }
+  WSIP.set(ip, (WSIP.get(ip) || 0) + 1); let gone = false; const dec = () => { if (gone) return; gone = true; const n = (WSIP.get(ip) || 1) - 1; if (n > 0) WSIP.set(ip, n); else WSIP.delete(ip); };
+  sock.on('close', dec); sock.on('error', dec);
   const key = req.headers['sec-websocket-key'];
   if (!key || String(req.headers.upgrade || '').toLowerCase() !== 'websocket') { sock.destroy(); return; }
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
@@ -85,7 +101,8 @@ const GCID = process.env.GOOGLE_CLIENT_ID || '686829781544-j7e8p0i1jeu3o3veatccg
 const SESS = new Map();
 const https = require('https');
 function tokenInfo(t) { return new Promise((ok, no) => { https.get('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(t), r => { let b = ''; r.on('data', d => b += d); r.on('end', () => { try { const j = JSON.parse(b); r.statusCode === 200 ? ok(j) : no(j); } catch (e) { no(e); } }); }).on('error', no); }); }
-function sessGet(s) { if (typeof s !== 'string' || !/^[a-f0-9]{48}$/.test(s)) return null; if (SESS.has(s)) return SESS.get(s); try { const d = JSON.parse(fs.readFileSync(path.join(SDIR, 'sess-' + s + '.json'), 'utf8')); SESS.set(s, d); return d; } catch (e) { return null; } }
+const SESS_MAX = 180 * 864e5;
+function sessGet(s) { if (typeof s !== 'string' || !/^[a-f0-9]{48}$/.test(s)) return null; let d = SESS.get(s); if (!d) try { d = JSON.parse(fs.readFileSync(path.join(SDIR, 'sess-' + s + '.json'), 'utf8')); SESS.set(s, d); } catch (e) { return null; } if (!d || Date.now() - (+d.at || 0) > SESS_MAX) { SESS.delete(s); try { fs.unlinkSync(path.join(SDIR, 'sess-' + s + '.json')); } catch (e) {} return null; } return d; }
 function gFile(sub) { return path.join(SDIR, 'g-' + sub.replace(/[^0-9a-zA-Z]/g, '') + '.json'); }
 function gRead(sub) { try { return JSON.parse(fs.readFileSync(gFile(sub), 'utf8')); } catch (e) { return null; } }
 async function gOp(u, q) {
@@ -103,11 +120,17 @@ async function gOp(u, q) {
 }
 // Schutz: max. 90 Schreib-Anfragen pro Minute und IP
 const RL = new Map();
-function rateHit(req) { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(); let e = RL.get(ip); if (!e || now - e.t > 60000) { e = { t: now, n: 0 }; RL.set(ip, e); } e.n++; if (RL.size > 5000) RL.clear(); return e.n > 90; }
+// Hinter dem Render-Proxy ist der letzte Eintrag von X-Forwarded-For die echte Adresse (der erste kann gefälscht sein)
+function ipOf(req) { const xf = CLOUD ? String(req.headers['x-forwarded-for'] || '').split(',').map(x => x.trim()).filter(Boolean) : []; return xf.length ? xf[xf.length - 1] : String(req.socket.remoteAddress || ''); }
+function rateHit(req, max = 90) { const ip = ipOf(req) + (max === 90 ? '' : '#' + max), now = Date.now(); let e = RL.get(ip); if (!e || now - e.t > 60000) { e = { t: now, n: 0 }; RL.set(ip, e); } e.n++; if (RL.size > 5000) RL.clear(); return e.n > max; }
 // Firmenverbund: gemeinsame Kasse, Mitglieder, geteilter Fuhrpark
 const COOPS = new Map();
 const okId = v => typeof v === 'string' && /^[a-z0-9]{6,12}$/.test(v);
 const okC = v => typeof v === 'string' && /^[A-Z0-9]{6}$/.test(v);
+const okSk = v => typeof v === 'string' && /^[a-zA-Z0-9]{16,40}$/.test(v);
+const skHash = v => crypto.createHash('sha256').update('rd-coop|' + v).digest('hex');
+// Schlüssel-Hashes nie an Spieler zurückschicken
+const coopOut = d => { const o = Object.assign({}, d, { m: {} }); for (const [k, x] of Object.entries(d.m || {})) { const { h, ...r } = x; o.m[k] = r; } return o; };
 const txt = (v, n) => String(v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 function coopGet(c) { if (COOPS.has(c)) return COOPS.get(c); try { const d = JSON.parse(fs.readFileSync(path.join(SDIR, 'coop-' + c + '.json'), 'utf8')); COOPS.set(c, d); return d; } catch (e) { return null; } }
 function coopPut(c, d) { COOPS.set(c, d); try { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(path.join(SDIR, 'coop-' + c + '.json'), JSON.stringify(d)); } catch (e) {} }
@@ -118,7 +141,7 @@ function coopOp(q) {
   if (q.op === 'new') {
     let c; do { c = crypto.randomBytes(6).toString('base64').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 6); } while (c.length < 6 || coopGet(c));
     const d = { c, n: txt(q.n, 28) || fn + ' Verbund', own: q.fid, k: 0, m: {}, v: {}, log: [], at: Date.now() };
-    d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'gegründet'); coopPut(c, d); return { d };
+    d.m[q.fid] = { fn, lv, at: Date.now(), h: okSk(q.sk) ? skHash(q.sk) : undefined }; coopLog(d, fn, 0, 'gegründet'); coopPut(c, d); return { d: coopOut(d) };
   }
   if (!okC(q.c)) return { err: 'Code ungültig' };
   let d = coopGet(q.c);
@@ -127,34 +150,35 @@ function coopOp(q) {
     for (const [f, x] of Object.entries(r.m).slice(0, 12)) if (okId(f) && x) m[f] = { fn: txt(x.fn, 24) || 'Firma', lv: Math.max(1, Math.min(99, x.lv | 0)), at: +x.at || Date.now() };
     for (const [f, L] of Object.entries(r.v || {})) if (m[f] && Array.isArray(L)) v[f] = L.filter(z => typeof z === 'string').map(z => txt(z, 32)).slice(0, 40);
     d = { c: q.c, n: txt(r.n, 28) || 'Verbund', own: okId(r.own) && m[r.own] ? r.own : q.fid, k: Math.max(0, Math.min(1e8, Math.round(+r.k || 0))), m, v, log: [], at: +r.at || Date.now() };
-    coopLog(d, fn, 0, 'nach Server-Neustart wiederhergestellt'); coopPut(q.c, d); return { d };
+    coopLog(d, fn, 0, 'nach Server-Neustart wiederhergestellt'); coopPut(q.c, d); return { d: coopOut(d) };
   }
   if (!d) return { err: 'Verbund nicht gefunden', lost: 1 };
   const mem = d.m[q.fid];
   if (q.op === 'join') {
-    if (!mem) { if (Object.keys(d.m).length >= 12) return { err: 'Verbund ist voll (12)' }; d.m[q.fid] = { fn, lv, at: Date.now() }; coopLog(d, fn, 0, 'beigetreten'); }
-    else Object.assign(mem, { fn, lv, at: Date.now() });
-    coopPut(q.c, d); return { d };
+    if (!mem) { if (Object.keys(d.m).length >= 12) return { err: 'Verbund ist voll (12)' }; d.m[q.fid] = { fn, lv, at: Date.now(), h: okSk(q.sk) ? skHash(q.sk) : undefined }; coopLog(d, fn, 0, 'beigetreten'); }
+    else { const h = okSk(q.sk) ? skHash(q.sk) : null; if (mem.h && mem.h !== h) return { err: 'Verbund-Zugang ungültig' }; if (!mem.h && h) mem.h = h; Object.assign(mem, { fn, lv, at: Date.now() }); }
+    coopPut(q.c, d); return { d: coopOut(d) };
   }
   if (!mem) return { err: 'Du bist nicht (mehr) im Verbund', out: 1 };
+  { const h = okSk(q.sk) ? skHash(q.sk) : null; if (mem.h && mem.h !== h) return { err: 'Verbund-Zugang ungültig' }; if (!mem.h && h) mem.h = h; }
   Object.assign(mem, { fn, lv, at: Date.now() });
-  if (q.op === 'get') { return { d }; }
+  if (q.op === 'get') { return { d: coopOut(d) }; }
   if (q.op === 'pay') {
     const a = Math.round(+q.a || 0); if (!a || Math.abs(a) > 1e7) return { err: 'Betrag ungültig' };
     if (a < 0 && d.k + a < 0) return { err: 'Zu wenig in der Kasse' };
     if (q.auto && (a < 0 || a > 25000)) return { err: 'Bonus ungültig' };
     if (a < 0) { const day = Math.floor(Date.now() / 864e5); d.wd = d.wd || {}; const w = d.wd[q.fid] && d.wd[q.fid].day === day ? d.wd[q.fid] : { day, sum: 0 }; const cap = Math.max(5000, Math.round(d.k * .25)); if (w.sum - a > cap) return { err: `Tageslimit: heute noch höchstens ${Math.max(0, cap - w.sum)} € auszahlen` }; w.sum -= a; d.wd[q.fid] = w; }
-    d.k += a; coopLog(d, fn, a, q.auto ? 'Schicht-Bonus' : a > 0 ? 'eingezahlt' : 'ausgezahlt'); coopPut(q.c, d); return { d, ok: a };
+    d.k += a; coopLog(d, fn, a, q.auto ? 'Schicht-Bonus' : a > 0 ? 'eingezahlt' : 'ausgezahlt'); coopPut(q.c, d); return { d: coopOut(d), ok: a };
   }
   if (q.op === 'veh') {
     const L = Array.isArray(q.v) ? q.v.filter(x => typeof x === 'string').map(x => txt(x, 32)).slice(0, 40) : [];
-    if (L.length) d.v[q.fid] = L; else delete d.v[q.fid]; coopPut(q.c, d); return { d };
+    if (L.length) d.v[q.fid] = L; else delete d.v[q.fid]; coopPut(q.c, d); return { d: coopOut(d) };
   }
   if (q.op === 'leave' || q.op === 'kick') {
     const who = q.op === 'kick' ? q.who : q.fid; if (q.op === 'kick' && d.own !== q.fid) return { err: 'Nur der Gründer darf entfernen' };
-    if (!d.m[who]) return { d }; coopLog(d, d.m[who].fn, 0, q.op === 'kick' ? 'entfernt' : 'ausgetreten'); delete d.m[who]; delete d.v[who];
+    if (!d.m[who]) return { d: coopOut(d) }; coopLog(d, d.m[who].fn, 0, q.op === 'kick' ? 'entfernt' : 'ausgetreten'); delete d.m[who]; delete d.v[who];
     if (d.own === who) d.own = Object.keys(d.m)[0] || '';
-    coopPut(q.c, d); return { d, left: who === q.fid };
+    coopPut(q.c, d); return { d: coopOut(d), left: who === q.fid };
   }
   return { err: 'Unbekannt' };
 }
